@@ -3,10 +3,12 @@
 namespace App\Filament\Resources\Operational\PaymentResource\Traits;
 
 use App\Filament\Actions\ImportAction;
+use App\Filament\Resources\General\TableComponents;
 use App\Filament\Resources\Operational\PaymentResource\Enums\Target;
 use App\Filament\Resources\Operational\PaymentResource\Imports\PaymentImporter;
 use App\Filament\Resources\PaymentResource;
 use App\Jobs\ExportPayments;
+use App\Models\BankProfile;
 use App\Models\PurchaseOrder;
 use App\Models\RegisteredOrder;
 use Filament\Actions\BulkAction;
@@ -76,6 +78,7 @@ trait Table
     public static function showPayee(): TextColumn
     {
         return TextColumn::make('payee.name')
+            ->placeholder(__('resources/general/strings.empty.not_assigned'))
             ->label(__('resources/payment/strings.table.payee'))
             ->sortable()
             ->searchable(
@@ -88,6 +91,7 @@ trait Table
     public static function showPaymentDate(): TextColumn
     {
         return TextColumn::make('payment_date')
+            ->placeholder(__('resources/general/strings.empty_value'))
             ->label(__('resources/payment/strings.table.payment_date'))
             ->adaptiveDate()
             ->sortable()
@@ -105,12 +109,14 @@ trait Table
             ->badge()
             ->copyable()
             ->sortable()
-            ->tooltip(fn ($record) => $record->payment_date ? adaptiveDate($record->payment_date) : null);
+            ->tooltip(fn ($record) => $record->payment_date ? adaptiveDate($record->payment_date) : null)
+            ->toggleable(isToggledHiddenByDefault: true);
     }
 
     public static function showPayor(): TextColumn
     {
         return TextColumn::make('payor.name')
+            ->placeholder(__('resources/general/strings.empty.not_assigned'))
             ->label(__('resources/payment/strings.table.payor'))
             ->sortable()
             ->searchable(
@@ -139,7 +145,7 @@ trait Table
             ->label(__('resources/payment/strings.table.targetable'))
             ->badge()
             ->getStateUsing(fn ($record) => Target::getFromRecord($record))
-            ->formatStateUsing(fn (Target $state): ?string => $state->getLabel())
+            ->formatStateUsing(fn (?Target $state): ?string => $state?->getLabel())
             ->tooltip(fn (Target $state): ?string => $state->getTooltip())
             ->iconPosition(IconPosition::Before)
             ->icon(fn (Target $state): ?string => $state->getIcon())
@@ -148,16 +154,27 @@ trait Table
             ->toggleable();
     }
 
+    public static function showItemSummary(): TextColumn
+    {
+        return TableComponents::showItemSummary(search: fn (Builder $query, string $search): Builder => $query->whereHasMorph(
+            'targetable',
+            [RegisteredOrder::class, PurchaseOrder::class, BankProfile::class],
+            fn (Builder $target, string $type): Builder => $type === BankProfile::class
+                ? TableComponents::matchBankProfileItems($target, $search)
+                : TableComponents::matchItems($target, 'items', $search)
+        ));
+    }
+
     public static function showTargetableType(): TextColumn
     {
         return TextColumn::make('targetable_type')
             ->label(__('resources/payment/strings.table.targetable_type'))
             ->badge()
             ->getStateUsing(fn ($record) => Target::getFromRecord($record))
-            ->formatStateUsing(function (Target $state, Model $record) {
+            ->formatStateUsing(function (?Target $state, Model $record) {
                 $name = $record->getTargetableDisplay(false);
                 if ($state === Target::None || $name === '-') {
-                    return $state->getLabel();
+                    return $state?->getLabel();
                 }
 
                 return $name;
@@ -179,6 +196,7 @@ trait Table
     public static function showTotalAmount(): TextColumn
     {
         return TextColumn::make('total_amount')
+            ->placeholder(__('resources/general/strings.empty.not_entered'))
             ->label(__('resources/payment/strings.table.total_amount'))
             ->formatStateUsing(fn ($state, $record) => delimiter($state))
             ->sortable()

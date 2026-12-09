@@ -40,7 +40,7 @@ return [
         'freight_charges' => 'Frais de Transport ⚡',
         'other_charges' => 'Autres Frais',
         'total_amount' => 'Montant Total ⚡',
-        'contract_no' => 'N° de Contrat',
+        'contract_no' => 'N° de contrat',
         'buyer_comm_card_num' => 'N° de Carte Commerciale de l\'Acheteur',
         'validity_date' => 'Date de Validité',
         'delivery_terms' => 'Conditions de Livraison',

@@ -4,16 +4,16 @@ return [
 
     'single' => [
 
-        'label' => 'جدا کردن',
+        'label' => 'حذف ارتباط',
 
         'modal' => [
 
-            'heading' => 'جدا کردن :label',
+            'heading' => 'حذف ارتباط :label',
 
             'actions' => [
 
                 'detach' => [
-                    'label' => 'جدا کردن',
+                    'label' => 'حذف ارتباط',
                 ],
 
             ],
@@ -23,7 +23,7 @@ return [
         'notifications' => [
 
             'detached' => [
-                'title' => 'جدا شد',
+                'title' => 'ارتباط حذف شد',
             ],
 
         ],
@@ -32,16 +32,16 @@ return [
 
     'multiple' => [
 
-        'label' => 'جدا کردن انتخاب شده',
+        'label' => 'حذف ارتباط رکوردهای انتخاب‌شده',
 
         'modal' => [
 
-            'heading' => 'جدا کردن :label انتخاب شده',
+            'heading' => 'حذف ارتباط :label انتخاب‌شده',
 
             'actions' => [
 
                 'detach' => [
-                    'label' => 'جدا کردن انتخاب شده',
+                    'label' => 'حذف ارتباط رکوردهای انتخاب‌شده',
                 ],
 
             ],
@@ -51,7 +51,7 @@ return [
         'notifications' => [
 
             'detached' => [
-                'title' => 'جدا شد',
+                'title' => 'ارتباط حذف شد',
             ],
 
         ],

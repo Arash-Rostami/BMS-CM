@@ -35,7 +35,7 @@ trait Table
     {
         return TextColumn::make('name')
             ->label(__('resources/permission/strings.table.name'))
-            ->formatStateUsing(fn (string $state): string => PermissionLabeler::getLabel($state))
+            ->formatStateUsing(fn (?string $state): string => PermissionLabeler::getLabel((string) $state))
             ->searchable(query: function (Builder $query, string $search): Builder {
                 $labelMatches = Permission::pluck('name')
                     ->filter(fn (string $name): bool => str_contains(

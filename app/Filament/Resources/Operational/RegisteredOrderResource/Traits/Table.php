@@ -50,6 +50,7 @@ trait Table
     public static function showBuyer(): TextColumn
     {
         return TextColumn::make('buyerCompany.name')
+            ->placeholder(__('resources/general/strings.empty.not_assigned'))
             ->label(__('resources/registeredOrder/strings.table.buyer'))
             ->sortable()
             ->searchable(
@@ -105,6 +106,7 @@ trait Table
     public static function showValidityDate(): TextColumn
     {
         return TextColumn::make('validity_date')
+            ->placeholder(__('resources/general/strings.empty_value'))
             ->label(__('resources/registeredOrder/strings.form.validity_date'))
             ->formatStateUsing(fn (?string $state, $record) => match (true) {
                 blank($state) => null,
@@ -146,6 +148,7 @@ trait Table
     public static function showOfficialRegistrationNo(): TextColumn
     {
         return TextColumn::make('official_registration_no')
+            ->placeholder(__('resources/general/strings.empty.not_issued'))
             ->label(__('resources/registeredOrder/strings.table.official_registration_no'))
             ->searchable()
             ->badge()
@@ -157,6 +160,7 @@ trait Table
     public static function showCtNumber(): TextColumn
     {
         return TextColumn::make('contract_no')
+            ->placeholder(__('resources/general/strings.empty_value'))
             ->label(__('resources/registeredOrder/strings.table.contract_number'))
             ->searchable()
             ->badge()
@@ -168,6 +172,7 @@ trait Table
     public static function showSeller(): TextColumn
     {
         return TextColumn::make('sellerCompany.name')
+            ->placeholder(__('resources/general/strings.empty.not_assigned'))
             ->label(__('resources/registeredOrder/strings.table.seller'))
             ->sortable(query: Company::getSellerCompanySort('registered_orders.seller_id'))
             ->searchable(
@@ -215,7 +220,7 @@ trait Table
             ->label(__('resources/general/strings.relevant_module.table.related_to'))
             ->badge()
             ->getStateUsing(fn ($record) => Source::getAllFromRecord($record))
-            ->formatStateUsing(fn (Source $state): ?string => $state->getLabel())
+            ->formatStateUsing(fn (?Source $state): ?string => $state?->getLabel())
             ->tooltip(fn (Source $state): ?string => $state->getTooltip())
             ->iconPosition(IconPosition::Before)
             ->icon(fn (Source $state): ?string => $state->getIcon())

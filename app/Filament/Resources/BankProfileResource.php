@@ -162,6 +162,7 @@ class BankProfileResource extends Resource
     {
         return parent::getEloquentQuery()
             ->with(static::eagerRelations())
+            ->with('registeredOrder.items.product')
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);
@@ -307,6 +308,8 @@ class BankProfileResource extends Resource
             ->columns([
                 static::showId(),
                 static::showRegisteredOrder(),
+                TableComponents::showItemSummary(search: fn (Builder $query, string $search): Builder => TableComponents::matchBankProfileItems($query, $search)),
+                TableComponents::showRoContract('registeredOrder'),
                 static::showBpNumber(),
                 static::showTargetable(),
                 static::showBank(),
@@ -330,6 +333,9 @@ class BankProfileResource extends Resource
                 static::getCompanyFilter(),
                 static::getCreatorFilter(),
                 static::getTrashedFilter(),
+                static::getItemProductFilter(),
+                static::getRoContractFilter(),
+                static::getWithoutRegisteredOrderFilter(),
                 static::getCreationDateFilter(),
             ])
             ->filtersFormColumns(3)

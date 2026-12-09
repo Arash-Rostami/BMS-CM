@@ -114,7 +114,11 @@ class HttpEndpointAuthorizationTest extends TestCase
         $violations = [];
         $expected = [
             app_path('Http/Controllers/InvoiceController.php') => 'userCan(Shipment::class)',
-            app_path('Services/SearchService.php') => 'userCan(',
+            app_path('Services/Search/Support/SearchRegistry.php') => 'userCan(',
+            app_path('Services/Search/SearchService.php') => "userCan(RegisteredOrder::class, 'edit')",
+            app_path('Services/Search/SearchLinkService.php') => "userCan(RegisteredOrder::class, 'edit')",
+            app_path('Services/Search/History/HistoryFeed.php') => "can('activity.view')",
+            app_path('Services/Search/Chain/ChainContext.php') => "can('activity.view')",
         ];
 
         foreach ($expected as $file => $needle) {

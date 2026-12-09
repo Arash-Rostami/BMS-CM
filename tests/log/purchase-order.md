@@ -21,3 +21,4 @@
 - A new topbar toggle lets you switch whether clicking a row in the list opens the record (as before) or jumps straight to editing it.
 - Importing a file missing a required value now shows a clear message instead of a technical error.
 - The "View Record" button in notifications about a purchase order now opens the record's page — it previously led to a page-not-found.
+- A new "RO Contract" column shows the contract number(s) of the registered order(s) this order is linked to — records with none show "Not related to any contract". Exported files carry the same column.

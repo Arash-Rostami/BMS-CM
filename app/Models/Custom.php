@@ -6,6 +6,7 @@ use App\Models\Traits\Custom\HasComputedAttributes;
 use App\Models\Traits\Custom\HasFormattedName;
 use App\Models\Traits\Custom\HasSearchableRelations;
 use App\Models\Traits\Custom\Relationships as ExclusiveRelationships;
+use App\Models\Traits\General\GroupsItems;
 use App\Models\Traits\General\HasCustomAttributes;
 use App\Models\Traits\General\HasReliableCodeGeneration;
 use App\Models\Traits\General\LogsAudit;
@@ -15,10 +16,12 @@ use App\Models\Traits\General\UserStamps;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 
 class Custom extends Model
 {
     use ExclusiveRelationships,
+        GroupsItems,
         HasComputedAttributes,
         HasCustomAttributes,
         HasFactory,
@@ -84,5 +87,17 @@ class Custom extends Model
     public static function statusHistoryColumns(): array
     {
         return ['clearance_status_id', 'bank_guarantee_status_id', 'commitment_status_id'];
+    }
+
+    public function summaryItems(): Collection
+    {
+        $this->loadMissing('shipment.items.product');
+
+        return $this->shipment?->items ?? collect();
+    }
+
+    protected function itemLineAmount($line): float
+    {
+        return (float) $line->total_amount;
     }
 }

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Models;
 
+use App\Filament\Resources\PurchaseOrderResource;
+use App\Models\Product;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\Status;
@@ -65,6 +67,37 @@ class PurchaseOrderModelTest extends TestCase
 
         $this->assertEquals(0, $po->fresh()->total_amount);
         $this->assertEquals(0, $po->fresh()->total_quantity);
+    }
+
+    public function test_grouped_item_rows_group_by_product_and_unit_with_quantity_times_price_amounts(): void
+    {
+        app()->setLocale('en');
+        $po = PurchaseOrder::factory()->create();
+        $bolt = Product::factory()->create(['name' => 'پیچ', 'english_name' => 'Bolt']);
+        $nut = Product::factory()->create(['name' => 'مهره', 'english_name' => 'Nut']);
+        PurchaseOrderItem::factory()->create(['purchase_order_id' => $po->id, 'product_id' => $bolt->id, 'quantity' => 2, 'unit' => 'pcs', 'unit_price' => 10]);
+        PurchaseOrderItem::factory()->create(['purchase_order_id' => $po->id, 'product_id' => $bolt->id, 'quantity' => 3, 'unit' => 'pcs', 'unit_price' => 10]);
+        PurchaseOrderItem::factory()->create(['purchase_order_id' => $po->id, 'product_id' => $nut->id, 'quantity' => 1, 'unit' => 'pcs', 'unit_price' => 80]);
+
+        $this->assertSame(['Nut · 1 pcs · 80.00', 'Bolt · 5 pcs · 50.00'], $po->fresh()->groupedItemLines());
+    }
+
+    public function test_grouped_item_rows_cost_zero_queries_when_items_are_eager_loaded_for_a_page(): void
+    {
+        app()->setLocale('en');
+        $ids = PurchaseOrder::factory()->count(3)->create()->each(
+            fn (PurchaseOrder $po) => PurchaseOrderItem::factory()->create([
+                'purchase_order_id' => $po->id,
+                'product_id' => Product::factory()->create()->id,
+            ])
+        )->modelKeys();
+        $orders = PurchaseOrderResource::getEloquentQuery()->whereKey($ids)->get();
+
+        DB::enableQueryLog();
+        $orders->each(fn (PurchaseOrder $po) => $po->groupedItemRows());
+        $orders->each(fn (PurchaseOrder $po) => $po->groupedItemLines());
+
+        $this->assertCount(0, DB::getQueryLog());
     }
 
     // formatted_name

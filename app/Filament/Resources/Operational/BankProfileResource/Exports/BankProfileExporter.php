@@ -46,6 +46,7 @@ class BankProfileExporter
             'id' => __('resources/bankProfile/strings.export.id'),
             'bp_number' => __('resources/bankProfile/strings.export.bp_number'),
             'registered_order' => __('resources/bankProfile/strings.export.registered_order'),
+            'ro_contract' => __('resources/general/strings.relevant_module.table.ro_contract'),
             'order_number' => __('resources/bankProfile/strings.export.order_number'),
             'status' => __('resources/bankProfile/strings.export.status'),
             'status_english' => __('resources/bankProfile/strings.export.status_english'),
@@ -98,6 +99,7 @@ class BankProfileExporter
         $values['id'] = (string) $record->id;
         $values['bp_number'] = (string) $record->bp_number;
         $values['registered_order'] = (string) ($record->registeredOrder?->ro_number ?? '');
+        $values['ro_contract'] = (string) ($record->registeredOrder?->contract_no ?? '');
         $values['order_number'] = static::plainText($record->order_number);
         $values['status'] = $record->status?->getLocalizedNameAttribute() ?? '';
         $values['status_english'] = (string) ($record->status?->english_name ?? '');

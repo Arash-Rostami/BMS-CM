@@ -7,12 +7,21 @@ as() { su -s /bin/bash $U -c "$*"; }
 setkv() { grep -qE "^#? ?$2 " "$1" && sed -i -E "s|^#? ?$2 .*|$2 $3|" "$1" || echo "$2 $3" >> "$1"; }
 env_val() { grep -E "^$1=" .env | head -1 | cut -d= -f2- | tr -d '"'; }
 redis_up() { if [ -n "$RP" ]; then redis-cli -a "$RP" ping 2>/dev/null | grep -q PONG; else redis-cli ping 2>/dev/null | grep -q PONG; fi; }
+setenv() { grep -q "^$1=" .env && sed -i "s|^$1=.*|$1=$2|" .env || echo "$1=$2" >> .env; }
+defenv() { grep -q "^$1=" .env || echo "$1=$2" >> .env; }
+[ -f .env ] || { echo "FATAL: .env missing in $APP - upload it first"; exit 1; }
+sed -i 's/\r$//' .env
+[ -n "$(tail -c1 .env)" ] && echo >> .env
 
 for p in redis-server supervisor cron; do dpkg -s $p >/dev/null 2>&1 || { apt-get update -qq; apt-get install -y -qq $p; }; done
 
 RP=$(env_val REDIS_PASSWORD)
 [ "$RP" = "null" ] && RP=
-[ -n "$RP" ] && setkv /etc/redis/redis.conf requirepass "$RP"
+if [ -z "$RP" ]; then
+  RP=$(openssl rand -hex 16)
+  grep -q '^REDIS_PASSWORD=' .env && sed -i "s|^REDIS_PASSWORD=.*|REDIS_PASSWORD=$RP|" .env || echo "REDIS_PASSWORD=$RP" >> .env
+fi
+setkv /etc/redis/redis.conf requirepass "$RP"
 setkv /etc/redis/redis.conf maxmemory 1gb
 setkv /etc/redis/redis.conf maxmemory-policy volatile-lru
 
@@ -57,7 +66,7 @@ cp /etc/php/$PHPV/fpm/conf.d/99-tuning.ini $APP/chabok-php.ini
 cat > /etc/supervisor/conf.d/laravel-worker.conf << 'EOF'
 [program:laravel-worker]
 process_name=%(program_name)s_%(process_num)02d
-command=php /var/www/html/artisan queue:work redis --sleep=3 --tries=3 --max-time=3600
+command=php /var/www/html/artisan queue:work --sleep=3 --tries=3 --max-time=3600
 autostart=true
 autorestart=true
 stopasgroup=true
@@ -87,20 +96,30 @@ cat > /etc/apache2/conf-available/perf.conf << 'EOF'
 </LocationMatch>
 AddOutputFilterByType DEFLATE text/html application/json
 EOF
-a2enmod -q deflate headers expires >/dev/null
-a2enconf -q servername perf >/dev/null
+a2enmod -q deflate headers expires >/dev/null 2>&1
+a2enconf -q servername perf >/dev/null 2>&1
 
-sed -i 's/^APP_DEBUG=.*/APP_DEBUG=false/; s/^LOG_LEVEL=.*/LOG_LEVEL=warning/' .env
+setenv APP_ENV production
+setenv APP_DEBUG false
+setenv LOG_LEVEL warning
+defenv REDIS_HOST 127.0.0.1
+defenv REDIS_PORT 6379
+defenv REDIS_CACHE_DB 1
+defenv CACHE_PREFIX PorterrA
+defenv SESSION_DRIVER redis
+defenv CACHE_STORE redis
+defenv QUEUE_CONNECTION redis
 
 mkdir -p storage/app/public storage/app/livewire-tmp storage/framework/{cache,sessions,views} storage/logs bootstrap/cache
-npm ci && npm run build
+npm ci --no-audit --no-fund && npm run build
 chown -R $U:$U storage bootstrap/cache public/build
 find storage bootstrap/cache -type d -exec chmod 775 {} + -o -type f -exec chmod 664 {} +
 find storage bootstrap/cache -type d -exec chmod g+s {} +
 [ -L public/storage ] || as 'php artisan storage:link'
+as 'composer dump-autoload -o --no-dev'
 as 'php artisan filament:assets'
 
-service redis-server restart
+service redis-server stop; pkill -x redis-server; sleep 1; service redis-server start
 for i in $(seq 1 10); do redis_up && break; sleep 1; done
 
 if redis_up; then
@@ -113,7 +132,7 @@ fi
 
 as 'php artisan optimize:clear && php artisan optimize'
 
-pgrep -x supervisord >/dev/null || service supervisor start
+pgrep -x supervisord >/dev/null || service supervisor start || { rm -f /var/run/supervisor.sock /var/run/supervisord.pid; service supervisor start; }
 pgrep -x cron >/dev/null || service cron start
 php-fpm$PHPV -t && service php$PHPV-fpm restart
 apache2ctl configtest && service apache2 reload
@@ -126,4 +145,13 @@ supervisorctl status
 crontab -u $U -l | grep schedule:run
 as 'touch storage/logs/t && rm storage/logs/t' && echo WRITE_OK
 curl -sL -o /dev/null -w "HTTP %{http_code}\n" http://localhost
+echo "=== ENV TO-DO (edit .env by hand, then rerun this script) ==="
+todo=0
+for k in APP_KEY APP_URL DB_HOST DB_DATABASE DB_USERNAME DB_PASSWORD MAIL_HOST MAIL_USERNAME MAIL_PASSWORD MAIL_FROM_ADDRESS; do
+  v=$(env_val $k); { [ -z "$v" ] || [ "$v" = null ]; } && { echo "SET $k in .env"; todo=1; }
+done
+case "$(env_val APP_URL)" in https://*) ;; *) echo "SET APP_URL to the https:// production address"; todo=1;; esac
+[ -d public/audio/music ] || { echo "UPLOAD public/audio/music (TriWidget songs) - missing"; todo=1; }
+for f in chabok-pre-start.sh supervisor.conf cron-jobs .user.ini; do [ -e $f ] && { echo "DELETE $APP/$f (retired, defined twice)"; todo=1; }; done
+[ $todo = 0 ] && echo "none - .env is complete"
 echo "Next: bash scripts/verify-health.sh"

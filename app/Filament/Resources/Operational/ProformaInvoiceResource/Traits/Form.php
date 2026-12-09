@@ -10,18 +10,48 @@ use App\Services\CodeGenerator;
 use App\Services\Country;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Database\Eloquent\Model;
 
 trait Form
 {
+    public static function getItemsSection(): Section
+    {
+        return Section::make(__('resources/proformaInvoice/strings.form.invoice_items'))
+            ->schema([
+                static::itemsView(Repeater::make('items')->hiddenLabel()->relationship(), [
+                    static::getItemProductIdField(),
+                    static::getItemOriginField(),
+                    static::getItemHsCodeField(),
+                    static::getItemUnitField(),
+                    static::getItemQuantityField(),
+                    static::getItemUnitPriceField(),
+                    static::getItemNetWeightField(),
+                    static::getItemGrossWeightField(),
+                    static::getItemFreightChargesField(),
+                    static::getItemTotalAmountField(),
+                    static::getItemNotesToggle(),
+                    static::getItemDescriptionField(),
+                ], 4)
+                    ->defaultItems(0)
+                    ->live(true)
+                    ->addActionLabel(__('resources/proformaInvoice/strings.form.add_invoice_item'))
+                    ->afterStateUpdated(fn (Get $get, Set $set) => static::updateTotalAmount($get, $set))
+                    ->afterStateHydrated(fn (Get $get, Set $set) => static::updateTotalAmount($get, $set))
+                    ->deleteAction(fn ($action) => $action->after(fn (Get $get, Set $set) => static::updateTotalAmount($get, $set)))
+                    ->addAction(fn ($action) => $action->after(fn (Get $get, Set $set) => static::updateTotalAmount($get, $set))),
+            ]);
+    }
+
     use ItemAmountCalculation;
     use UpdatesFromPurchaseOrders;
     use UpdatesFromPurchaseRequests;
@@ -185,6 +215,7 @@ trait Form
     public static function getItemDescriptionField(): Textarea
     {
         return Textarea::make('description')
+            ->label(__('resources/proformaInvoice/strings.form.item_description'))
             ->hiddenLabel()
             ->maxLength(65535)
             ->live()

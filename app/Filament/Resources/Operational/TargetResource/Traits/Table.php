@@ -99,11 +99,12 @@ trait Table
     {
         return TextColumn::make('year')
             ->label(__('resources/target/strings.table.year'))
-            ->formatStateUsing(function (int $state): string {
+            ->formatStateUsing(function (?int $state): ?string {
                 $calendar = app(PersianCalendar::class);
 
-                return (string) $calendar->convertYear($state);
+                return $state === null ? null : (string) $calendar->convertYear($state);
             })
+            ->placeholder('-')
             ->sortable();
     }
 

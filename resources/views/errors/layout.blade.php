@@ -2,7 +2,7 @@
     $locale = app()->getLocale();
     $isRtl = $locale === 'fa';
     $title = __("errors/strings.codes.{$code}.title");
-    $message = __("errors/strings.codes.{$code}.message");
+    $message ??= __("errors/strings.codes.{$code}.message");
     $timestamp = match ($locale) {
         'fa' => toPersianDate(now()).' - '.now()->format('H:i'),
         'fr' => now()->locale('fr')->translatedFormat('d F Y - H:i'),

@@ -50,15 +50,15 @@ return [
                     'change' => 'Choose another order, or clear the field.',
                 ],
                 'currency_id' => [
-                    'title' => 'Order Registration Currency',
+                    'title' => 'Requested Currency',
                     'meaning' => 'Shows only the profiles requested in one currency.',
-                    'how' => 'Matches the Order Registration Currency of the profile, never the Purchased Currency, everywhere on the page. So the card Purchased in the selected period can still show other currencies in its lines: those are the currencies actually bought for profiles requested in the chosen currency. To limit by the bought currency use the filter Purchased Currency.',
+                    'how' => 'Matches the Requested Currency of the profile, never the Purchased Currency, everywhere on the page. So the card Purchased in the selected period can still show other currencies in its lines: those are the currencies actually bought for profiles requested in the chosen currency. To limit by the bought currency use the filter Purchased Currency.',
                     'change' => 'Choose another currency, or clear the field.',
                 ],
                 'purchased_currency_id' => [
                     'title' => 'Purchased Currency',
                     'meaning' => 'Shows only the profiles whose bought currency is one currency.',
-                    'how' => 'Matches the Purchased Currency of the profile, everywhere on the page. A profile not yet purchased has no Purchased Currency and is hidden once this filter is set. It combines with the Order Registration Currency filter (both must match).',
+                    'how' => 'Matches the Purchased Currency of the profile, everywhere on the page. A profile not yet purchased has no Purchased Currency and is hidden once this filter is set. It combines with the Requested Currency filter (both must match).',
                     'change' => 'Choose another currency, or clear the field.',
                 ],
                 'supply_source' => [
@@ -100,13 +100,13 @@ return [
                 'queued' => [
                     'title' => 'Waiting for allocation',
                     'meaning' => 'Profiles that still wait for the bank to allocate foreign currency, and how much they ask for.',
-                    'how' => 'Counts profiles whose Status is Ready for Allocation, Awaiting Bank Review or Awaiting Supply. The Profiles line is the count. Each currency line is the sum of Requested Amount, grouped by Order Registration Currency. Total in euro converts every currency line at its latest euro rate and adds the results. A currency with no usable rate is left out of that total and listed on the line Excluded (no rate) with its amount. A rate exists only when at least one profile with status Purchased or Received, with both Requested Amount and Purchased Equivalent above zero, was bought between that currency and the euro (in either direction). The newest Purchase Date wins; profiles without a purchase date come last. No rate is derived through a third currency, and the profile fields Exchange Rate and Final Rate are never used. The same applies if no active currency named Euro exists: then nothing can be converted. A currency whose amount is zero is not listed as excluded.',
+                    'how' => 'Counts profiles whose Status is Ready for Allocation, Awaiting Bank Review or Awaiting Supply. The Profiles line is the count. Each currency line is the sum of Requested Amount, grouped by Requested Currency. Total in euro converts every currency line at its latest euro rate and adds the results. A currency with no usable rate is left out of that total and listed on the line Excluded (no rate) with its amount. A rate exists only when at least one profile with status Purchased or Received, with both Requested Amount and Purchased Equivalent above zero, was bought between that currency and the euro (in either direction). The newest Purchase Date wins; profiles without a purchase date come last. No rate is derived through a third currency, and the profile fields Exchange Rate and Final Rate are never used. The same applies if no active currency named Euro exists: then nothing can be converted. A currency whose amount is zero is not listed as excluded.',
                     'change' => 'Use the filters to narrow the profiles. To bring an excluded currency into the euro total, a Purchased or Received profile between that currency and the euro must have its Requested Amount, Purchased Currency and Purchased Equivalent filled in. A new rate is used right after that profile is saved. A profile with no currency appears on a line marked with a dash.',
                 ],
                 'allocated' => [
                     'title' => 'Allocated, not yet purchased',
                     'meaning' => 'Profiles where the bank has allocated currency but the purchase is not recorded yet, and the amount involved.',
-                    'how' => 'Counts profiles whose Status is Allocated. Amounts are the Requested Amount per Order Registration Currency. The euro total and the line Excluded (no rate) work exactly as on the card Waiting for allocation.',
+                    'how' => 'Counts profiles whose Status is Allocated. Amounts are the Requested Amount per Requested Currency. The euro total and the line Excluded (no rate) work exactly as on the card Waiting for allocation.',
                     'change' => 'Use the filters. A profile leaves this card when its Status changes to anything other than Allocated, normally Purchased.',
                 ],
                 'purchased_month' => [
@@ -135,7 +135,7 @@ return [
                 'by_bank' => [
                     'title' => 'Waiting amount by bank',
                     'meaning' => 'How much requested currency is waiting for allocation at each bank.',
-                    'how' => 'Uses the same profiles as the card Waiting for allocation (Ready for Allocation, Awaiting Bank Review, Awaiting Supply). Each bank has one bar per Order Registration Currency, with the summed Requested Amount. Different currencies are not converted, so compare bars of the same colour only. Profiles with no bank are shown under a dash.',
+                    'how' => 'Uses the same profiles as the card Waiting for allocation (Ready for Allocation, Awaiting Bank Review, Awaiting Supply). Each bank has one bar per Requested Currency, with the summed Requested Amount. Different currencies are not converted, so compare bars of the same colour only. Profiles with no bank are shown under a dash.',
                     'change' => 'Every filter applies. The Status filter can empty this chart if it contains none of the three waiting statuses.',
                 ],
             ],
@@ -186,7 +186,7 @@ return [
                     'change' => 'Shown by default and can be hidden. Edit it in the Currency Remittance Status tab of the profile.',
                 ],
                 'requested_currency' => [
-                    'title' => 'Order Registration Currency',
+                    'title' => 'Requested Currency',
                     'meaning' => 'The currency of the requested amount.',
                     'change' => 'Shown by default and can be hidden.',
                 ],
@@ -233,7 +233,7 @@ return [
                 ],
                 'toggle' => [
                     'title' => 'Showing and hiding columns',
-                    'meaning' => 'Columns that can be hidden are Related To, Bank (Agent), Company, Product/Category, Requested Amount, Order Registration Currency, Supply Source, Final/Effective Rate, Commission Rate, the three dates and Payment Due Date. The columns BP Number, Status, Days in status and Purchased Equivalent are always shown.',
+                    'meaning' => 'Columns that can be hidden are Related To, Bank (Agent), Company, Product/Category, Requested Amount, Requested Currency, Supply Source, Final/Effective Rate, Commission Rate, the three dates and Payment Due Date. The columns BP Number, Status, Days in status and Purchased Equivalent are always shown.',
                 ],
                 'export' => [
                     'title' => 'Export button',

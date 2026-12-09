@@ -81,7 +81,7 @@ return [
         'iban' => 'IBAN (شماره شبا)',
         'targetable' => 'مرتبط با',
         'targetable_purchase_order' => 'سفارش خرید',
-        'targetable_registered_order' => 'سفارش ثبت شده',
+        'targetable_registered_order' => 'سفارش ثبت‌شده',
         'notes' => 'یادداشت‌ها',
         'tooltips' => [
             'total_amount' => 'مبلغ کل — مبلغ کامل شامل اقساط آینده. ممکن است برابر یا بیشتر از مبلغ قابل‌پرداخت باشد.',

@@ -28,6 +28,9 @@ export default function landingPage() {
 
             const tab = getItem(TAB_KEY);
             if (tab) this.activeTab = tab;
+            this.$nextTick?.(() => {
+                if (!this.$root.querySelector(`[data-tab="${this.activeTab}"]`)) this.activeTab = 'workflow';
+            });
 
             const widgetMin = getItem(WIDGET_MIN_KEY);
             if (widgetMin !== null) this.widgetMinimized = widgetMin === STATE_ON;

@@ -129,7 +129,7 @@ trait Table
     {
         return TextColumn::make('subject')
             ->label(__('resources/calendarRule/strings.table.subject'))
-            ->formatStateUsing(fn (string $state): string => CalendarModules::label($state))
+            ->formatStateUsing(fn (?string $state): string => CalendarModules::label((string) $state))
             ->searchable(query: fn (Builder $query, string $search): Builder => $query->orWhereIn(
                 'subject',
                 array_values(array_filter(array_keys(CalendarModules::all()), fn (string $module): bool => mb_stripos(CalendarModules::label($module), $search) !== false))

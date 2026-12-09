@@ -11,7 +11,7 @@ lang/{locale}/resources/{camelCaseResource}/strings.php   ← per-resource names
 lang/{locale}/resources/general/strings.php                ← cross-resource shared keys
 lang/{locale}/resources/dashboard/strings.php               ← nav groups, greetings-adjacent app chrome
 lang/{locale}/deskReference/{group}.php                     ← Desk Reference content, not resource strings
-lang/{locale}/errors/strings.php                             ← HTTP error pages (`codes`), plus in-app save-failure
+lang/{locale}/errors/strings.php                             ← HTTP error pages (`codes`; plus the top-level `sso_denied` line of the SSO receiver's 403 page), plus in-app save-failure
                                                                  notifications (`notifications`, added 2026-09-17 —
                                                                  see App\Services\ExceptionPresenter)
 ```

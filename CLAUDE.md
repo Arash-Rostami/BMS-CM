@@ -13,7 +13,8 @@ Co-located pattern files are the canonical, verified reference for their domains
 |---|---|---|
 | Filament resources | `app/Filament/filamentPattern.md` | Trait-based schema composition, two-tab forms/infolists, EAV dual entry points, `HasResourcePermissions`, import/export, cross-resource creation |
 | Dashboard analytics widgets | `app/Filament/Widgets/widgetsPattern.md` | Tabbed `Dashboard` page, `AnalyticsService` caching contract, widget data lineage |
-| Services layer | `app/Services/servicesPattern.md` | All 15 services — public APIs, consumers, caching/locale gotchas; `SearchService` spotlight + chain contract |
+| Services layer | `app/Services/servicesPattern.md` | All 15 services — public APIs, consumers, caching/locale gotchas |
+| Search subsystem | `app/Services/Search/searchPattern.md` | `SearchService` facade + `SearchRegistry`/`SearchLabels`/`LinkWalker`/`ChainContext`/`ChainBuilder`/`HitFinder`/`ResultGrouper`/`HistoryFeed`, `SearchLinkService` attach/detach, spotlight + chain contract, gates |
 | Reports engine | `app/Services/Reports/reportsPattern.md` | Folder layout (`Builders/`, `Rules/`, `Checks/`, `Support/` + one `Pages/Reports/{Name}/` folder per report page with its widgets), the seven reports' contracts, shared filters/thresholds/date basis, check registry + cache invalidation, Euro `FxRateService`, `ShipmentCurrencyResolver`, `ReportStages` (single-source-of-truth rule: names/labels/order live from master data and the status enums) |
 | Shared import pipeline | `app/Services/Imports/importsPattern.md` | The Pipeline-driven bulk-import architecture shared by every module |
 | Calendar rules subsystem | `app/Services/Calendar/calendarPattern.md` | Rule → hits engine (`Sync/`), model-save routing, alerts, activity log, month presenter (`Display/`), permission rules, tracing guide |
@@ -25,10 +26,12 @@ Co-located pattern files are the canonical, verified reference for their domains
 | Views + Landing page | `resources/views/viewsPattern.md` | `components/`/`filament/`/`livewire/` conventions, shared component library, landing-page inventory |
 | Livewire topbar components | `app/Livewire/livewirePattern.md` | Session-backed topbar-toggle pattern, render-hook registration |
 | Jobs | `app/Jobs/jobsPattern.md` | Import/export job classes, queue-worker code/config-caching gotcha |
-| Console commands | `app/Console/consolePattern.md` | Command conventions (`--dry-run`/`--prune`), `shipments:backfill-invoice-items` |
+| Console commands | `app/Console/consolePattern.md` | Command conventions (`--dry-run`/`--prune`); no commands currently |
 | Observers | `app/Observers/observersPattern.md` | Observer registration and side effects |
 | Tests | `tests/testPattern.md` | Three-layer mirrored convention, real dev-MySQL `useMysql()` + transaction rollback (no `RefreshDatabase` — no active migrations), `qa-checklist.html` + `qa-findings.json` |
 | Cross-cutting gotchas | `gotchasPattern.md` | Non-obvious lessons spanning domains + index of gotchas living in domain docs |
+
+**Reading order**: never read these docs by glob or whole. Use the map in `.claude/skills/code-reviewer/SKILL.md` (Step 1): NEVER OVERLOOK box -> Tier 2 rows whose trigger matches (named sections only; docs over 150 lines via `Grep '^#{2,4} '` then a ranged `Read`) -> the module's own doc -> the topic's cross-reference chain. A new or renamed `*Pattern.md` updates its map row in the end-stage sweep.
 
 ## Agent pipeline policy
 
@@ -52,7 +55,7 @@ Documentation happens ONCE, in one consolidated sweep right before declaring don
 
 ```bash
 composer run dev        # full dev stack (server + queue + Vite HMR) — plain `php artisan serve`, port 8000
-composer run test       # all tests (SQLite in-memory)
+composer run test       # all tests (real dev MySQL + transaction rollback — testPattern.md §0)
 php artisan test --filter PurchaseRequestResourceTest   # single test class/method
 ./vendor/bin/pint       # lint / auto-fix code style
 npm run build           # build frontend assets
@@ -129,7 +132,7 @@ app/Filament/Resources/
 
 ## HTTP surface
 
-- **`SearchController`** (`/api/search/spotlight?q=`, `/api/search/chain?type=&id=`) — auth-guarded; `SearchService::PIPELINE` order is the single source of truth for the 8-model pipeline. Spotlight returns per-hit title/progress/breadcrumb; chain returns the attached pipeline around a record's `RegisteredOrder` hub(s) with batched `whereIn` label lookups (N+1-free). Full contract: `servicesPattern.md` (`SearchService`).
+- **`SearchController`** (`/api/search/spotlight?q=`, `/api/search/chain?type=&id=`, `/api/search/history?type=&id=`) — auth-guarded; `SearchRegistry::PIPELINE` order is the single source of truth for the 8-model pipeline. Spotlight returns ALL matches grouped (best / deal per RO / unregistered / other); chain derives the pipeline around the record's reference (its RO, else itself) over all six link tables with `direct`/`indirect` tags and mismatch flags, batched label lookups (N+1-free); history is a lazy 10-row, permission-gated accordion feed; `POST /api/search/link` (`SearchLinkService`) attaches/detaches a PR/PI/PO to/from an RO; `GET /api/search/audit?check=indirect|orphan|mismatch` (`SearchAuditor`, gated by `registered_order.edit`) lists the latest 30 link problems (newest first), scanned in bounded segments. Full contract: `app/Services/Search/searchPattern.md`.
 - **`InvoiceController`** (`/shipments/{shipment}/invoice/pdf`, route `shipments.invoice.pdf`, middleware `auth`) — reads the `commercial_invoice` EntityAttribute, delegates to `InvoicePdfService::download()`; 404 when none saved.
 - **`WorkspaceController`** (`/workspace/records/{resource}?q=`) — record-pinning search for the landing-page workspace; config-driven whitelist of 9 resources in `config/workspace.php` (key must match the `$modules` array id in `App\Livewire\LandingPage\Workspace`); column lists cached 1 day; max 25 results. Pins persist in `localStorage['user_shortcuts']`.
 

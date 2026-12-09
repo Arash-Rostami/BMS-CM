@@ -3,6 +3,7 @@
     $locale = app()->getLocale();
     $isRtl  = in_array($locale, ['fa', 'ar']);
     $attentionVisible = \App\Services\Calendar\CalendarModules::viewableBy(auth()->user()) !== [];
+    $auditVisible = userCan(\App\Models\RegisteredOrder::class, 'edit') && userCan(\App\Models\RegisteredOrder::class);
     $locales = [
         ['code' => 'en', 'flag' => 'usa.svg',    'alt' => 'English'],
         ['code' => 'fa', 'flag' => 'iran.svg',   'alt' => 'فارسی'],
@@ -29,6 +30,7 @@
      :class="darkMode ? 'dark' : 'light'"
      class="h-screen overflow-hidden transition-colors duration-500"
      dir="{{ $isRtl ? 'rtl' : 'ltr' }}"
+     @lp-tab="activeTab = $event.detail"
      @keydown.window="if (($event.metaKey || $event.ctrlKey) && $event.key === 'k') { $event.preventDefault(); activeTab = 'search'; $nextTick(() => $dispatch('tab-search-focus')); }">
 
     @include('filament.landing-page.loader')
@@ -48,7 +50,7 @@
         <div class="relative z-10 h-full overflow-y-auto pt-8 custom-scrollbar">
             <div class="container mx-auto px-4 sm:px-6 lg:px-8 pb-10 max-w-7xl">
 
-                @include('filament.landing-page.header', ['attentionVisible' => $attentionVisible])
+                @include('filament.landing-page.header', ['attentionVisible' => $attentionVisible, 'auditVisible' => $auditVisible])
 
                 <div x-show="activeTab === 'customize'"
                      x-transition:enter="transition-opacity duration-150 ease-in"
@@ -72,7 +74,7 @@
                     @livewire('landing-page.workflow', ['counts' => $counts, 'isRtl' => $isRtl])
                 </div>
 
-                <div x-show="activeTab === 'search'"
+                <div x-show="activeTab === 'search'{{ $auditVisible ? " || activeTab === 'audit'" : '' }}"
                      x-transition:enter="transition-opacity duration-150 ease-in"
                      x-transition:enter-start="opacity-0"
                      x-transition:enter-end="opacity-100"

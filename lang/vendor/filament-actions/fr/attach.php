@@ -4,11 +4,11 @@ return [
 
     'single' => [
 
-        'label' => 'Attacher',
+        'label' => 'Lier',
 
         'modal' => [
 
-            'heading' => 'Attacher :label',
+            'heading' => 'Lier :label',
 
             'fields' => [
 
@@ -21,11 +21,11 @@ return [
             'actions' => [
 
                 'attach' => [
-                    'label' => 'Attacher',
+                    'label' => 'Lier',
                 ],
 
                 'attach_another' => [
-                    'label' => 'Attacher & Attacher un autre',
+                    'label' => 'Lier et en ajouter un autre',
                 ],
 
             ],
@@ -35,7 +35,7 @@ return [
         'notifications' => [
 
             'attached' => [
-                'title' => 'Attaché(e)s',
+                'title' => 'Enregistrement lié',
             ],
 
         ],

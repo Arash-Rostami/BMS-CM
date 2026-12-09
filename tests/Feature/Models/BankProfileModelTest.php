@@ -2,10 +2,16 @@
 
 namespace Tests\Feature\Models;
 
+use App\Filament\Resources\BankProfileResource;
+use App\Filament\Resources\General\TableComponents;
 use App\Models\Bank;
 use App\Models\BankProfile;
+use App\Models\Category;
 use App\Models\Company;
 use App\Models\Currency;
+use App\Models\Product;
+use App\Models\RegisteredOrder;
+use App\Models\RegisteredOrderItem;
 use App\Models\Status;
 use App\Models\User;
 use Carbon\Carbon;
@@ -49,6 +55,77 @@ class BankProfileModelTest extends TestCase
     }
 
     // Scoped relations — bank / company / requestedCurrency / purchasedCurrency / status
+
+    public function test_summary_items_keep_only_the_ro_lines_matching_the_product_or_category_target(): void
+    {
+        app()->setLocale('en');
+        $bolt = Product::factory()->create(['english_name' => 'Bolt']);
+        $nut = Product::factory()->create(['english_name' => 'Nut']);
+        $ro = RegisteredOrder::factory()->create();
+        RegisteredOrderItem::factory()->create(['registered_order_id' => $ro->id, 'product_id' => $bolt->id, 'quantity' => 2, 'unit' => 'pcs', 'unit_price' => 5, 'line_total' => 10]);
+        RegisteredOrderItem::factory()->create(['registered_order_id' => $ro->id, 'product_id' => $nut->id, 'quantity' => 1, 'unit' => 'pcs', 'unit_price' => 7, 'line_total' => 7]);
+        $byProduct = BankProfile::factory()->create(['registered_order_id' => $ro->id, 'targetable_type' => Product::class, 'targetable_id' => $bolt->id]);
+        $byCategory = BankProfile::factory()->create(['registered_order_id' => $ro->id, 'targetable_type' => Category::class, 'targetable_id' => $nut->category_id]);
+        $untargeted = BankProfile::factory()->create(['registered_order_id' => $ro->id, 'targetable_type' => null, 'targetable_id' => null]);
+        $records = BankProfileResource::getEloquentQuery()->whereKey([$byProduct->id, $byCategory->id, $untargeted->id])->get()->keyBy('id');
+
+        DB::enableQueryLog();
+        $lines = $records->map(fn (BankProfile $profile): array => $profile->groupedItemLines());
+
+        $this->assertSame(['Bolt · 2 pcs · 10.00'], $lines[$byProduct->id]);
+        $this->assertSame(['Nut · 1 pcs · 7.00'], $lines[$byCategory->id]);
+        $this->assertCount(2, $lines[$untargeted->id]);
+        $this->assertCount(0, DB::getQueryLog());
+    }
+
+    public function test_a_soft_deleted_product_target_keeps_the_restriction_instead_of_showing_every_line(): void
+    {
+        app()->setLocale('en');
+        $bolt = Product::factory()->create(['english_name' => 'Bolt']);
+        $nut = Product::factory()->create(['english_name' => 'Nut']);
+        $ro = RegisteredOrder::factory()->create();
+        RegisteredOrderItem::factory()->create(['registered_order_id' => $ro->id, 'product_id' => $bolt->id, 'quantity' => 2, 'unit' => 'pcs', 'unit_price' => 5, 'line_total' => 10]);
+        RegisteredOrderItem::factory()->create(['registered_order_id' => $ro->id, 'product_id' => $nut->id, 'quantity' => 1, 'unit' => 'pcs', 'unit_price' => 7, 'line_total' => 7]);
+        $profile = BankProfile::factory()->create(['registered_order_id' => $ro->id, 'targetable_type' => Product::class, 'targetable_id' => $bolt->id]);
+        $bolt->delete();
+
+        $record = BankProfileResource::getEloquentQuery()->whereKey($profile->id)->first();
+
+        $this->assertSame(['— · 2 pcs · 10.00'], $record->groupedItemLines());
+    }
+
+    public function test_a_known_target_type_without_a_target_id_shows_no_lines(): void
+    {
+        $ro = RegisteredOrder::factory()->create();
+        RegisteredOrderItem::factory()->create(['registered_order_id' => $ro->id, 'product_id' => Product::factory()->create()->id, 'quantity' => 1, 'unit' => 'pcs', 'unit_price' => 5, 'line_total' => 5]);
+        $profile = BankProfile::factory()->create(['registered_order_id' => $ro->id, 'targetable_type' => Category::class, 'targetable_id' => null]);
+
+        $this->assertSame([], BankProfileResource::getEloquentQuery()->whereKey($profile->id)->first()->groupedItemLines());
+    }
+
+    public function test_item_search_applies_the_same_target_restriction_as_the_cell(): void
+    {
+        $bolt = Product::factory()->create(['english_name' => 'Bolt']);
+        $nut = Product::factory()->create(['english_name' => 'Nut']);
+        $ro = RegisteredOrder::factory()->create();
+        RegisteredOrderItem::factory()->create(['registered_order_id' => $ro->id, 'product_id' => $bolt->id, 'quantity' => 1, 'unit' => 'pcs', 'unit_price' => 5, 'line_total' => 5]);
+        RegisteredOrderItem::factory()->create(['registered_order_id' => $ro->id, 'product_id' => $nut->id, 'quantity' => 1, 'unit' => 'pcs', 'unit_price' => 7, 'line_total' => 7]);
+        $boltOnly = BankProfile::factory()->create(['registered_order_id' => $ro->id, 'targetable_type' => Product::class, 'targetable_id' => $bolt->id]);
+        $nutOnly = BankProfile::factory()->create(['registered_order_id' => $ro->id, 'targetable_type' => Product::class, 'targetable_id' => $nut->id]);
+        $nutCategory = BankProfile::factory()->create(['registered_order_id' => $ro->id, 'targetable_type' => Category::class, 'targetable_id' => $nut->category_id]);
+        $untargeted = BankProfile::factory()->create(['registered_order_id' => $ro->id, 'targetable_type' => null, 'targetable_id' => null]);
+        $scope = [$boltOnly->id, $nutOnly->id, $nutCategory->id, $untargeted->id];
+
+        $found = fn (string $term): array => TableComponents::matchBankProfileItems(BankProfile::query()->whereKey($scope), $term)->pluck('id')->sort()->values()->all();
+
+        $this->assertSame([$boltOnly->id, $untargeted->id], $found('Bolt'));
+        $this->assertSame([$nutOnly->id, $nutCategory->id, $untargeted->id], $found('Nut'));
+
+        $byProduct = BankProfile::query()->whereKey($scope);
+        BankProfileResource::getItemProductFilter()->apply($byProduct, ['values' => [$bolt->id]]);
+
+        $this->assertSame([$boltOnly->id, $untargeted->id], $byProduct->pluck('id')->sort()->values()->all());
+    }
 
     public function test_bank_relation_excludes_an_inactive_bank(): void
     {

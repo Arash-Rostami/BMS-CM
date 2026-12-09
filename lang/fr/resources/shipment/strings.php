@@ -25,7 +25,7 @@ return [
 
         'shipment_no' => 'N° Expédition',
         'registered_order' => 'Commande Enregistrée',
-        'contract_no' => 'N° de Contrat',
+        'contract_no' => 'N° de contrat',
         'carrier' => 'Transporteur',
         'part' => 'Partie',
         'helper_part' => 'Une même commande peut être expédiée en plusieurs parties — le prochain numéro de partie disponible est suggéré, et seuls les numéros non encore expédiés peuvent être choisis.',
@@ -149,7 +149,7 @@ return [
         'id' => 'ID',
         'shipment_no' => 'N° Expédition',
         'registered_order' => 'Commande Enregistrée',
-        'contract_no' => 'N° de Contrat',
+        'contract_no' => 'N° de contrat',
         'part' => 'Partie',
         'carrier' => 'Transporteur',
         'carrier_english' => 'Transporteur (Anglais)',

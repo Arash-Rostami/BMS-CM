@@ -61,7 +61,7 @@ return [
         'description' => 'Description',
         'is_active' => 'Status',
         'company_types' => 'Types',
-        'no_types' => 'Unassigned',
+        'no_types' => 'Not assigned',
         'creator' => 'Created By',
         'updater' => 'Last Updated By',
         'created_at' => 'Date Created',

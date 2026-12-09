@@ -34,6 +34,15 @@
         ],
     ];
 
+    if ($auditVisible ?? false) {
+        array_splice($tabs, array_search('features', array_column($tabs, 'id'), true), 0, [[
+            'id' => 'audit',
+            'icon' => 'heroicon-o-clipboard-document-check',
+            'label' => __('dashboard/strings.search_audit_btn'),
+            'click' => "activeTab = 'audit'",
+        ]]);
+    }
+
     if ($attentionVisible) {
         array_splice($tabs, array_search('search', array_column($tabs, 'id'), true), 0, [[
             'id' => 'attention',
@@ -74,7 +83,7 @@
 
         <div class="fi-tabs flex items-center gap-1 px-2 sm:px-3 overflow-x-auto custom-scrollbar">
             @foreach ($tabs as $tab)
-                <button @click="{!! $tab['click'] !!}"
+                <button @click="{!! $tab['click'] !!}" data-tab="{{ $tab['id'] }}"
                         class="lp-tab flex items-center gap-1.5 px-3 py-1.5 text-sm whitespace-nowrap {{ $tab['class'] ?? '' }}"
                         :class="{ 'lp-tab-active': activeTab === '{{ $tab['id'] }}' }">
                     <x-dynamic-component :component="$tab['icon']" class="w-4 h-4 flex-shrink-0"/>

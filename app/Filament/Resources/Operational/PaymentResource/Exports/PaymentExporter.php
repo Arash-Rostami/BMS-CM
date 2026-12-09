@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Operational\PaymentResource\Exports;
 
+use App\Models\BankProfile;
 use App\Models\Payment;
 use App\Models\PurchaseOrder;
 use App\Models\RegisteredOrder;
@@ -20,8 +21,9 @@ class PaymentExporter
             ->with([
                 'status', 'payor', 'payee', 'currency', 'bank', 'creator', 'updater',
                 'targetable' => fn (MorphTo $morphTo) => $morphTo->morphWith([
-                    PurchaseOrder::class => ['creator', 'status'],
+                    PurchaseOrder::class => ['creator', 'status', 'registeredOrders'],
                     RegisteredOrder::class => ['sellerCompany', 'buyerCompany'],
+                    BankProfile::class => ['registeredOrder'],
                 ]),
             ])
             ->orderBy('id')
@@ -59,6 +61,7 @@ class PaymentExporter
             'status' => __('resources/payment/strings.export.status'),
             'status_english' => __('resources/payment/strings.export.status_english'),
             'targetable' => __('resources/payment/strings.export.targetable'),
+            'ro_contract' => __('resources/general/strings.relevant_module.table.ro_contract'),
             'payor' => __('resources/payment/strings.export.payor'),
             'payor_english' => __('resources/payment/strings.export.payor_english'),
             'payee' => __('resources/payment/strings.export.payee'),
@@ -102,6 +105,7 @@ class PaymentExporter
         $values['status'] = $record->status?->getLocalizedNameAttribute() ?? '';
         $values['status_english'] = (string) ($record->status?->english_name ?? '');
         $values['targetable'] = $record->getTargetableDisplay();
+        $values['ro_contract'] = static::plainText(collect($record->getTargetableContracts())->filter()->unique()->implode(' | '));
         $values['payor'] = $record->payor?->getLocalizedNameAttribute() ?? '';
         $values['payor_english'] = (string) ($record->payor?->english_name ?? '');
         $values['payee'] = $record->payee?->getLocalizedNameAttribute() ?? '';

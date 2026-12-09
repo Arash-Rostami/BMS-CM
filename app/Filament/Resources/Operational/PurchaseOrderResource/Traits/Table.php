@@ -49,6 +49,7 @@ trait Table
     public static function showBuyer(): TextColumn
     {
         return TextColumn::make('buyerCompany.name')
+            ->placeholder(__('resources/general/strings.empty.not_assigned'))
             ->label(__('resources/purchaseOrder/strings.table.buyer'))
             ->sortable()
             ->searchable(
@@ -104,6 +105,7 @@ trait Table
     public static function showValidityDate(): TextColumn
     {
         return TextColumn::make('validity_date')
+            ->placeholder(__('resources/general/strings.empty_value'))
             ->label(__('resources/purchaseOrder/strings.form.validity_date'))
             ->formatStateUsing(fn (?string $state, $record) => match (true) {
                 blank($state) => null,
@@ -127,12 +129,14 @@ trait Table
             ->badge()
             ->copyable()
             ->sortable()
-            ->tooltip(fn ($record) => adaptiveDate($record->order_date));
+            ->tooltip(fn ($record) => adaptiveDate($record->order_date))
+            ->toggleable(isToggledHiddenByDefault: true);
     }
 
     public static function showSeller(): TextColumn
     {
         return TextColumn::make('sellerCompany.name')
+            ->placeholder(__('resources/general/strings.empty.not_assigned'))
             ->label(__('resources/purchaseOrder/strings.table.seller'))
             ->sortable()
             ->searchable(
@@ -191,7 +195,7 @@ trait Table
             ->label(__('resources/general/strings.relevant_module.table.related_to'))
             ->badge()
             ->getStateUsing(fn ($record) => Source::getAllFromRecord($record))
-            ->formatStateUsing(fn (Source $state): ?string => $state->getLabel())
+            ->formatStateUsing(fn (?Source $state): ?string => $state?->getLabel())
             ->tooltip(fn (Source $state): ?string => $state->getTooltip())
             ->iconPosition(IconPosition::Before)
             ->icon(fn (Source $state): ?string => $state->getIcon())

@@ -47,6 +47,7 @@ use App\Services\Calendar\CalendarPathResolver;
 use App\Services\Reports\Builders\ExecutiveReportService;
 use App\Services\Reports\Builders\FxCommitmentsReportService;
 use App\Services\Reports\Support\FxCommitmentLedger;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -101,6 +102,21 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureFilament();
         $this->registerObservers();
+        $this->registerSsoFraming();
+    }
+
+    private function registerSsoFraming(): void
+    {
+        $this->app->make(Kernel::class)->pushMiddleware(function ($request, $next) {
+            $response = $next($request);
+            $origins = config('sso.origins');
+
+            if ($origins) {
+                $response->headers->set('Content-Security-Policy', "frame-ancestors 'self' ".implode(' ', $origins));
+            }
+
+            return $response;
+        });
     }
 
     public function register(): void

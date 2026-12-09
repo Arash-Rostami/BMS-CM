@@ -104,7 +104,7 @@ return [
         'amount_in' => 'Afficher les montants en',
         'amount_in_options' => [
             'purchased' => 'Devise achetée',
-            'eur' => 'Euro',
+            'eur' => 'Euros',
         ],
         'rate_basis' => 'Base du taux de change',
         'rate_basis_options' => [
@@ -478,7 +478,7 @@ return [
             'overdue_amount' => 'Montant en retard',
             'excess' => 'Soldé au-delà de l\'achat (excédent)',
             'eur_total' => 'Total en euros',
-            'eur_label' => 'Euro',
+            'eur_label' => 'Euros',
             'excluded' => 'Exclu (sans taux)',
             'unusable' => 'Expéditions dédouanées sans valeur de facture exploitable (le soldé est sous-estimé)',
             'oversize' => 'Trop de commandes pour le calcul : choisissez une commande enregistrée ou restreignez l\'étape de dédouanement',
@@ -543,7 +543,7 @@ return [
         'lines' => [
             'total' => 'Tous les articles',
             'arriving' => 'Arrivée sous :days jours',
-            'no_eta' =>'En transit sans ETA',
+            'no_eta' => 'En transit sans ETA',
             'late' => 'Date de besoin dépassée, non dédouané',
             'late_grace' => 'Plus de :days jours après la date de besoin, non dédouané',
             'finished_hidden' => 'Articles dédouanés masqués',

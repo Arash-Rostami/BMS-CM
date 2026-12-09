@@ -17,8 +17,8 @@ trait Infolist
     {
         return TextEntry::make('name')
             ->label(__('resources/role/strings.infolist.name'))
-            ->formatStateUsing(fn (string $state, Role $record) => $record->base_name)
-            ->color(fn (string $state): string => UserRole::tryFrom($state)?->getColor() ?? 'gray')
+            ->formatStateUsing(fn (?string $state, Role $record) => $record->base_name)
+            ->color(fn (?string $state): string => UserRole::tryFrom((string) $state)?->getColor() ?? 'gray')
             ->badge();
     }
 
@@ -26,7 +26,7 @@ trait Infolist
     {
         return TextEntry::make('name')
             ->label(__('resources/role/strings.infolist.grade'))
-            ->formatStateUsing(fn (string $state, Role $record) => $record->grade_label);
+            ->formatStateUsing(fn (?string $state, Role $record) => $record->grade_label);
     }
 
     public static function viewPermissions(): Group

@@ -50,15 +50,15 @@ return [
                     'change' => 'Choisissez une autre commande, ou videz le champ.',
                 ],
                 'currency_id' => [
-                    'title' => 'Devise d\'enregistrement de commande',
+                    'title' => 'Devise demandée',
                     'meaning' => 'N\'affiche que les profils demandés dans une devise.',
-                    'how' => 'Correspond à la Devise d\'enregistrement de commande du profil, jamais à la Devise achetée, partout sur la page. La carte Achetés sur la période sélectionnée peut donc montrer d\'autres devises : ce sont celles réellement achetées pour des profils demandés dans la devise choisie. Pour limiter par la devise achetée, utilisez le filtre Devise achetée.',
+                    'how' => 'Correspond à la Devise demandée du profil, jamais à la Devise achetée, partout sur la page. La carte Achetés sur la période sélectionnée peut donc montrer d\'autres devises : ce sont celles réellement achetées pour des profils demandés dans la devise choisie. Pour limiter par la devise achetée, utilisez le filtre Devise achetée.',
                     'change' => 'Choisissez une autre devise, ou videz le champ.',
                 ],
                 'purchased_currency_id' => [
                     'title' => 'Devise achetée',
                     'meaning' => 'N\'affiche que les profils dont la devise achetée est une devise donnée.',
-                    'how' => 'Correspond à la Devise achetée du profil, partout sur la page. Un profil pas encore acheté n\'a pas de Devise achetée et est masqué dès que ce filtre est posé. Il se combine avec le filtre Devise d\'enregistrement de commande (les deux doivent correspondre).',
+                    'how' => 'Correspond à la Devise achetée du profil, partout sur la page. Un profil pas encore acheté n\'a pas de Devise achetée et est masqué dès que ce filtre est posé. Il se combine avec le filtre Devise demandée (les deux doivent correspondre).',
                     'change' => 'Choisissez une autre devise, ou videz le champ.',
                 ],
                 'supply_source' => [
@@ -100,13 +100,13 @@ return [
                 'queued' => [
                     'title' => 'En attente d\'allocation',
                     'meaning' => 'Les profils qui attendent encore que la banque alloue des devises, et les montants demandés.',
-                    'how' => 'Compte les profils dont le Statut est Prêt pour allocation, En attente d\'examen par la banque ou En attente d\'approvisionnement. La ligne Profils est le nombre. Chaque ligne de devise est la somme du Montant demandé, regroupée par Devise d\'enregistrement de commande. Total en euros convertit chaque ligne de devise à son dernier taux vers l\'euro et additionne les résultats. Une devise sans taux utilisable est écartée de ce total et figure, avec son montant, sur la ligne Exclus (sans taux). Un taux n\'existe que si au moins un profil au statut Acheté ou Reçu, dont le Montant demandé et l\'Équivalent acheté sont supérieurs à zéro, a été acheté entre cette devise et l\'euro (dans un sens ou dans l\'autre). La Date d\'achat la plus récente l\'emporte ; les profils sans date d\'achat passent en dernier. Aucun taux n\'est déduit par une troisième devise, et les champs Taux de change et Taux final/efficace du profil ne sont jamais utilisés. Si aucune devise active nommée Euro n\'existe, rien ne peut être converti. Une devise dont le montant est nul n\'est pas listée comme exclue.',
+                    'how' => 'Compte les profils dont le Statut est Prêt pour allocation, En attente d\'examen par la banque ou En attente d\'approvisionnement. La ligne Profils est le nombre. Chaque ligne de devise est la somme du Montant demandé, regroupée par Devise demandée. Total en euros convertit chaque ligne de devise à son dernier taux vers l\'euro et additionne les résultats. Une devise sans taux utilisable est écartée de ce total et figure, avec son montant, sur la ligne Exclus (sans taux). Un taux n\'existe que si au moins un profil au statut Acheté ou Reçu, dont le Montant demandé et l\'Équivalent acheté sont supérieurs à zéro, a été acheté entre cette devise et l\'euro (dans un sens ou dans l\'autre). La Date d\'achat la plus récente l\'emporte ; les profils sans date d\'achat passent en dernier. Aucun taux n\'est déduit par une troisième devise, et les champs Taux de change et Taux final/efficace du profil ne sont jamais utilisés. Si aucune devise active nommée Euro n\'existe, rien ne peut être converti. Une devise dont le montant est nul n\'est pas listée comme exclue.',
                     'change' => 'Utilisez les filtres pour restreindre les profils. Pour qu\'une devise exclue entre dans le total en euros, il faut un profil Acheté ou Reçu entre cette devise et l\'euro, avec Montant demandé, Devise achetée et Équivalent acheté renseignés. Un nouveau taux est pris en compte dès l\'enregistrement de ce profil. Un profil sans devise apparaît sur une ligne marquée d\'un tiret.',
                 ],
                 'allocated' => [
                     'title' => 'Alloués, pas encore achetés',
                     'meaning' => 'Les profils pour lesquels la banque a alloué des devises mais dont l\'achat n\'est pas encore enregistré, et les montants concernés.',
-                    'how' => 'Compte les profils dont le Statut est Alloué. Les montants sont le Montant demandé par Devise d\'enregistrement de commande. Le total en euros et la ligne Exclus (sans taux) fonctionnent exactement comme sur la carte En attente d\'allocation.',
+                    'how' => 'Compte les profils dont le Statut est Alloué. Les montants sont le Montant demandé par Devise demandée. Le total en euros et la ligne Exclus (sans taux) fonctionnent exactement comme sur la carte En attente d\'allocation.',
                     'change' => 'Utilisez les filtres. Un profil quitte cette carte quand son Statut passe à autre chose qu\'Alloué, normalement Acheté.',
                 ],
                 'purchased_month' => [
@@ -135,7 +135,7 @@ return [
                 'by_bank' => [
                     'title' => 'Montant en attente par banque',
                     'meaning' => 'Quel montant demandé attend une allocation dans chaque banque.',
-                    'how' => 'Utilise les mêmes profils que la carte En attente d\'allocation (Prêt pour allocation, En attente d\'examen par la banque, En attente d\'approvisionnement). Chaque banque a une barre par Devise d\'enregistrement de commande, avec la somme du Montant demandé. Les devises ne sont pas converties : ne comparez que des barres de même couleur. Les profils sans banque apparaissent sous un tiret.',
+                    'how' => 'Utilise les mêmes profils que la carte En attente d\'allocation (Prêt pour allocation, En attente d\'examen par la banque, En attente d\'approvisionnement). Chaque banque a une barre par Devise demandée, avec la somme du Montant demandé. Les devises ne sont pas converties : ne comparez que des barres de même couleur. Les profils sans banque apparaissent sous un tiret.',
                     'change' => 'Tous les filtres s\'appliquent. Le filtre Statut peut vider ce graphique s\'il ne contient aucun des trois statuts d\'attente.',
                 ],
             ],
@@ -186,7 +186,7 @@ return [
                     'change' => 'Affichée par défaut, peut être masquée. Modifiez-le dans l\'onglet Statut du virement en devise du profil.',
                 ],
                 'requested_currency' => [
-                    'title' => 'Devise d\'enregistrement de commande',
+                    'title' => 'Devise demandée',
                     'meaning' => 'La devise du montant demandé.',
                     'change' => 'Affichée par défaut, peut être masquée.',
                 ],
@@ -233,7 +233,7 @@ return [
                 ],
                 'toggle' => [
                     'title' => 'Afficher et masquer des colonnes',
-                    'meaning' => 'Peuvent être masquées : Lié à, Banque (agent), Société, Produit/Catégorie, Montant demandé, Devise d\'enregistrement de commande, Source d\'approvisionnement, Taux final/effectif, Taux de commission, les trois dates et Date d\'échéance de paiement. Les colonnes Numéro BP, Statut, Jours dans le statut et Équivalent acheté sont toujours affichées.',
+                    'meaning' => 'Peuvent être masquées : Lié à, Banque (agent), Société, Produit/Catégorie, Montant demandé, Devise demandée, Source d\'approvisionnement, Taux final/effectif, Taux de commission, les trois dates et Date d\'échéance de paiement. Les colonnes Numéro BP, Statut, Jours dans le statut et Équivalent acheté sont toujours affichées.',
                 ],
                 'export' => [
                     'title' => 'Bouton d\'export',

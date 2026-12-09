@@ -25,7 +25,7 @@ return [
 
         'shipment_no' => 'Shipment No.',
         'registered_order' => 'Registered Order',
-        'contract_no' => 'Contract No.',
+        'contract_no' => 'Contract no.',
         'carrier' => 'Carrier/Forwarder',
         'part' => 'Part No',
         'helper_part' => 'A single order can ship in several parts — the next free part number is suggested for you, and only numbers not yet shipped can be chosen.',
@@ -149,7 +149,7 @@ return [
         'id' => 'ID',
         'shipment_no' => 'Shipment No.',
         'registered_order' => 'Registered Order',
-        'contract_no' => 'Contract No.',
+        'contract_no' => 'Contract no.',
         'part' => 'Part',
         'carrier' => 'Carrier',
         'carrier_english' => 'Carrier (English)',

@@ -154,92 +154,7 @@ trait InvoiceForm
                                     ->dehydrated(false),
                             ])->columns(2),
 
-                        Section::make(__('resources/shipment/strings.invoice.section_items'))
-                            ->schema([
-                                Repeater::make('_inv_items')
-                                    ->hiddenLabel()
-                                    ->dehydrated(false)
-                                    ->schema([
-                                        Hidden::make('product_id'),
-                                        ...static::invoiceItemNameFields(),
-                                        TextInput::make('hs_code')
-                                            ->label(__('resources/shipment/strings.invoice.item_hs_code'))
-                                            ->columnSpan(2),
-                                        Select::make('origin')
-                                            ->label(__('resources/shipment/strings.invoice.item_origin'))
-                                            ->options(fn (Get $get) => static::optionsWithCurrent((new Country)->getCountriesList(), $get('origin')))
-                                            ->placeholder('')
-                                            ->searchable()
-                                            ->columnSpan(2),
-                                        TextInput::make('quantity')
-                                            ->label(__('resources/shipment/strings.invoice.item_qty'))
-                                            ->numeric()
-                                            ->validationMessages([
-                                                'numeric' => __('resources/shipment/strings.form.validation.numeric'),
-                                            ])
-                                            ->validationAttribute(__('resources/shipment/strings.invoice.item_qty'))
-                                            ->live(onBlur: true)
-                                            ->afterStateUpdated(function (Get $get, Set $set) {
-                                                $set('total_amount', round((float) ($get('quantity') ?? 0) * (float) ($get('unit_price') ?? 0), 5));
-                                            })
-                                            ->columnSpan(2),
-                                        Select::make('unit')
-                                            ->label(__('resources/shipment/strings.invoice.item_unit'))
-                                            ->options(fn (Get $get) => static::optionsWithCurrent(__('resources/general/strings.metrics'), $get('unit')))
-                                            ->placeholder('')
-                                            ->columnSpan(2),
-                                        TextInput::make('unit_price')
-                                            ->label(__('resources/shipment/strings.invoice.item_unit_price'))
-                                            ->numeric()
-                                            ->validationMessages([
-                                                'numeric' => __('resources/shipment/strings.form.validation.numeric'),
-                                            ])
-                                            ->validationAttribute(__('resources/shipment/strings.invoice.item_unit_price'))
-                                            ->live(onBlur: true)
-                                            ->afterStateUpdated(function (Get $get, Set $set) {
-                                                $set('total_amount', round((float) ($get('quantity') ?? 0) * (float) ($get('unit_price') ?? 0), 5));
-                                            })
-                                            ->columnSpan(2),
-                                        TextInput::make('net_weight')
-                                            ->label(__('resources/shipment/strings.invoice.item_net_weight'))
-                                            ->numeric()
-                                            ->validationMessages([
-                                                'numeric' => __('resources/shipment/strings.form.validation.numeric'),
-                                            ])
-                                            ->validationAttribute(__('resources/shipment/strings.invoice.item_net_weight'))
-                                            ->columnSpan(2),
-                                        TextInput::make('gross_weight')
-                                            ->label(__('resources/shipment/strings.invoice.item_gross_weight'))
-                                            ->numeric()
-                                            ->validationMessages([
-                                                'numeric' => __('resources/shipment/strings.form.validation.numeric'),
-                                            ])
-                                            ->validationAttribute(__('resources/shipment/strings.invoice.item_gross_weight'))
-                                            ->rules([
-                                                fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
-                                                    if (filled($value) && filled($get('net_weight')) && (float) $value < (float) $get('net_weight')) {
-                                                        $fail(__('resources/shipment/strings.form.validation.gross_below_net'));
-                                                    }
-                                                },
-                                            ])
-                                            ->columnSpan(2),
-                                        TextInput::make('total_amount')
-                                            ->label(__('resources/shipment/strings.invoice.item_total'))
-                                            ->numeric()
-                                            ->validationMessages([
-                                                'numeric' => __('resources/shipment/strings.form.validation.numeric'),
-                                            ])
-                                            ->validationAttribute(__('resources/shipment/strings.invoice.item_total'))
-                                            ->readOnly()
-                                            ->columnSpan(4),
-                                    ])
-                                    ->addActionLabel(__('resources/shipment/strings.invoice.add_item'))
-                                    ->columns(10)
-                                    ->columnSpanFull()
-                                    ->reorderable()
-                                    ->collapsible()
-                                    ->itemLabel(fn (array $state): ?string => ($state['english_name'] ?? $state['name'] ?? null)),
-                            ]),
+                        ...static::itemsInline(),
 
                         Section::make(__('resources/shipment/strings.invoice.section_notes'))
                             ->schema([
@@ -382,7 +297,95 @@ trait InvoiceForm
                                     ->dehydrated(false),
                             ])->columns(1),
                     ])->columnSpan(['lg' => 1]),
+
+                ...static::itemsFullWidth(),
             ])->columns(3);
+    }
+
+    public static function getItemsSection(): Section
+    {
+        return Section::make(__('resources/shipment/strings.invoice.section_items'))
+            ->schema([
+                static::itemsView(Repeater::make('_inv_items')->hiddenLabel()->dehydrated(false), [
+                    Hidden::make('product_id'),
+                    ...static::invoiceItemNameFields(),
+                    TextInput::make('hs_code')
+                        ->label(__('resources/shipment/strings.invoice.item_hs_code'))
+                        ->columnSpan(2),
+                    Select::make('origin')
+                        ->label(__('resources/shipment/strings.invoice.item_origin'))
+                        ->options(fn (Get $get) => static::optionsWithCurrent((new Country)->getCountriesList(), $get('origin')))
+                        ->placeholder('')
+                        ->searchable()
+                        ->columnSpan(2),
+                    TextInput::make('quantity')
+                        ->label(__('resources/shipment/strings.invoice.item_qty'))
+                        ->numeric()
+                        ->validationMessages([
+                            'numeric' => __('resources/shipment/strings.form.validation.numeric'),
+                        ])
+                        ->validationAttribute(__('resources/shipment/strings.invoice.item_qty'))
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(function (Get $get, Set $set) {
+                            $set('total_amount', round((float) ($get('quantity') ?? 0) * (float) ($get('unit_price') ?? 0), 5));
+                        })
+                        ->columnSpan(2),
+                    Select::make('unit')
+                        ->label(__('resources/shipment/strings.invoice.item_unit'))
+                        ->options(fn (Get $get) => static::optionsWithCurrent(__('resources/general/strings.metrics'), $get('unit')))
+                        ->placeholder('')
+                        ->columnSpan(2),
+                    TextInput::make('unit_price')
+                        ->label(__('resources/shipment/strings.invoice.item_unit_price'))
+                        ->numeric()
+                        ->validationMessages([
+                            'numeric' => __('resources/shipment/strings.form.validation.numeric'),
+                        ])
+                        ->validationAttribute(__('resources/shipment/strings.invoice.item_unit_price'))
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(function (Get $get, Set $set) {
+                            $set('total_amount', round((float) ($get('quantity') ?? 0) * (float) ($get('unit_price') ?? 0), 5));
+                        })
+                        ->columnSpan(2),
+                    TextInput::make('net_weight')
+                        ->label(__('resources/shipment/strings.invoice.item_net_weight'))
+                        ->numeric()
+                        ->validationMessages([
+                            'numeric' => __('resources/shipment/strings.form.validation.numeric'),
+                        ])
+                        ->validationAttribute(__('resources/shipment/strings.invoice.item_net_weight'))
+                        ->columnSpan(2),
+                    TextInput::make('gross_weight')
+                        ->label(__('resources/shipment/strings.invoice.item_gross_weight'))
+                        ->numeric()
+                        ->validationMessages([
+                            'numeric' => __('resources/shipment/strings.form.validation.numeric'),
+                        ])
+                        ->validationAttribute(__('resources/shipment/strings.invoice.item_gross_weight'))
+                        ->rules([
+                            fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
+                                if (filled($value) && filled($get('net_weight')) && (float) $value < (float) $get('net_weight')) {
+                                    $fail(__('resources/shipment/strings.form.validation.gross_below_net'));
+                                }
+                            },
+                        ])
+                        ->columnSpan(2),
+                    TextInput::make('total_amount')
+                        ->label(__('resources/shipment/strings.invoice.item_total'))
+                        ->numeric()
+                        ->validationMessages([
+                            'numeric' => __('resources/shipment/strings.form.validation.numeric'),
+                        ])
+                        ->validationAttribute(__('resources/shipment/strings.invoice.item_total'))
+                        ->readOnly()
+                        ->columnSpan(4),
+                ], 10)
+                    ->addActionLabel(__('resources/shipment/strings.invoice.add_item'))
+                    ->columnSpanFull()
+                    ->reorderable()
+                    ->collapsible()
+                    ->itemLabel(fn (array $state): ?string => ($state['english_name'] ?? $state['name'] ?? null)),
+            ]);
     }
 
     protected static function invoiceItemNameFields(): array

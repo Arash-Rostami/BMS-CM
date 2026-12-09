@@ -33,11 +33,21 @@ beforeEach(() => {
 describe('table-stacking', () => {
     test('seeds the classic store from localStorage and applies the html class', async () => {
         localStorage.setItem('table_stacking', 'classic')
+        localStorage.setItem('table_stacking_cards_default', '1')
 
         await load()
 
         expect(window.Alpine.stores.tableStackingClassic).toBe(true)
         expect(document.documentElement.classList.contains('table-stacking-classic')).toBe(true)
+    })
+
+    test('one-time reset moves a saved classic choice back to cards', async () => {
+        localStorage.setItem('table_stacking', 'classic')
+
+        await load()
+
+        expect(window.Alpine.stores.tableStackingClassic).toBe(false)
+        expect(localStorage.getItem('table_stacking_cards_default')).toBe('1')
     })
 
     test('defaults to stacked without a saved value', async () => {
@@ -57,6 +67,16 @@ describe('table-stacking', () => {
         window.setTableStacking('stacked')
         expect(localStorage.getItem('table_stacking')).toBe('stacked')
         expect(document.documentElement.classList.contains('table-stacking-classic')).toBe(false)
+    })
+
+    test('mirrors the mode into a cookie and notifies Livewire', async () => {
+        window.Livewire = { dispatch: vi.fn() }
+        await load()
+        expect(document.cookie).toContain('table_stacking=stacked')
+
+        window.setTableStacking('classic')
+        expect(document.cookie).toContain('table_stacking=classic')
+        expect(window.Livewire.dispatch).toHaveBeenCalledWith('items-view-toggled')
     })
 
     test('any non-classic mode is persisted as stacked', async () => {

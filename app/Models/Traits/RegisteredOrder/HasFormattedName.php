@@ -19,10 +19,10 @@ trait HasFormattedName
         $fa = app()->getLocale() === 'fa';
         $s = fn ($key, $faValue, $enValue) => $fa ? $faValue : $enValue;
 
-        $roNumber = $this->ro_number ?? 'N/A';
+        $roNumber = $this->ro_number ?? __('resources/general/strings.empty_value');
         $status = '✅ ';
-        $seller = $this->sellerCompany?->{$fa ? 'name' : 'english_name'} ?? $s('sellerCompany', 'فروشنده نامشخص', 'Unknown Seller');
-        $buyer = $this->buyerCompany?->{$fa ? 'name' : 'english_name'} ?? $s('buyerCompany', 'گیرنده نامشخص', 'Unknown Buyer');
+        $seller = $this->sellerCompany?->{$fa ? 'name' : 'english_name'} ?? __('resources/general/strings.formatted_name.unknown_seller');
+        $buyer = $this->buyerCompany?->{$fa ? 'name' : 'english_name'} ?? __('resources/general/strings.formatted_name.unknown_buyer');
 
         if (! $withDates) {
             return "{$roNumber} ┆ {$seller} => {$buyer}";

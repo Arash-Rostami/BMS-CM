@@ -2,12 +2,17 @@
 
 namespace Tests\Feature\Models;
 
+use App\Filament\Resources\PaymentResource;
 use App\Models\Bank;
+use App\Models\BankProfile;
 use App\Models\Company;
 use App\Models\Currency;
 use App\Models\Payment;
+use App\Models\Product;
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use App\Models\RegisteredOrder;
+use App\Models\RegisteredOrderItem;
 use App\Models\Status;
 use App\Models\User;
 use Carbon\Carbon;
@@ -71,6 +76,25 @@ class PaymentModelTest extends TestCase
     }
 
     // Scoped relations — bank / payor / payee / currency / status
+
+    public function test_summary_items_follow_the_target_type_with_zero_queries_on_the_table_query(): void
+    {
+        app()->setLocale('en');
+        $bolt = Product::factory()->create(['english_name' => 'Bolt']);
+        $ro = RegisteredOrder::factory()->create();
+        RegisteredOrderItem::factory()->create(['registered_order_id' => $ro->id, 'product_id' => $bolt->id, 'quantity' => 2, 'unit' => 'pcs', 'unit_price' => 5, 'line_total' => 10]);
+        $po = PurchaseOrder::factory()->create();
+        PurchaseOrderItem::factory()->create(['purchase_order_id' => $po->id, 'product_id' => $bolt->id, 'quantity' => 3, 'unit' => 'pcs', 'unit_price' => 4]);
+        $profile = BankProfile::factory()->create(['registered_order_id' => $ro->id, 'targetable_type' => Product::class, 'targetable_id' => $bolt->id]);
+        $ids = collect([$ro, $po, $profile])->map(fn ($target) => Payment::factory()->forTargetable($target)->create()->id);
+        $records = PaymentResource::getEloquentQuery()->whereKey($ids)->get();
+
+        DB::enableQueryLog();
+        $lines = $records->map(fn (Payment $payment): array => $payment->groupedItemLines())->all();
+
+        $this->assertEqualsCanonicalizing([['Bolt · 2 pcs · 10.00'], ['Bolt · 3 pcs · 12.00'], ['Bolt · 2 pcs · 10.00']], $lines);
+        $this->assertCount(0, DB::getQueryLog());
+    }
 
     public function test_bank_relation_excludes_an_inactive_bank(): void
     {
@@ -202,6 +226,34 @@ class PaymentModelTest extends TestCase
 
         $this->assertSame($ro->fresh()->formatted_name_without_date, $fresh->getTargetableDisplay());
         $this->assertSame($ro->fresh()->formatted_name, $fresh->getTargetableDisplay(true));
+    }
+
+    public function test_targetable_contracts_resolve_through_each_target_shape(): void
+    {
+        $ro = RegisteredOrder::factory()->create();
+
+        $roPayment = Payment::factory()->forTargetable($ro)->create();
+        $this->assertSame([$ro->contract_no], $roPayment->fresh()->load('targetable')->getTargetableContracts());
+
+        $po = PurchaseOrder::factory()->create();
+        $po->registeredOrders()->attach($ro);
+        $poPayment = Payment::factory()->forTargetable($po)->create();
+        $this->assertSame(
+            [$ro->contract_no],
+            $poPayment->fresh()->load('targetable.registeredOrders')->getTargetableContracts()
+        );
+
+        $bp = BankProfile::factory()->create();
+        $bpPayment = Payment::factory()->forTargetable($bp)->create();
+        $this->assertSame(
+            [$bp->registeredOrder->contract_no],
+            $bpPayment->fresh()->load('targetable.registeredOrder')->getTargetableContracts()
+        );
+    }
+
+    public function test_targetable_contracts_return_an_empty_array_when_no_target_is_set(): void
+    {
+        $this->assertSame([], (new Payment)->getTargetableContracts());
     }
 
     // Casts

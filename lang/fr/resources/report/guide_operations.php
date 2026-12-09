@@ -196,14 +196,14 @@ return [
         ],
         'table' => [
             'title' => 'Tableau',
-            'intro' => 'Une ligne par commande ouverte correspondant aux filtres. Le bouton Groupe du tableau regroupe les lignes par Vendeur ou par Étape actuelle. Tri par défaut sur Jours d\'inactivité, du plus grand au plus petit, avec 25 lignes par page (10, 25, 50 ou 100 possibles). La recherche porte sur le numéro de commande, le numéro de contrat, le vendeur et le statut. Le menu des colonnes permet d\'afficher ou de masquer des colonnes ; N° de Contrat, Acheteur, Devise, Date de Commande, Statut de l\'opération, Statut des documents, Dernière mise à jour par et Dernière correspondance sont masquées au départ. La recherche porte aussi sur les noms et codes de produits. Les colonnes calculées à partir des derniers enregistrements (statuts, Dernière opération, Dernière mise à jour par) ne peuvent être ni recherchées ni triées. Les colonnes de statut viennent de la dernière expédition (plus grand numéro d\'enregistrement) et du dernier dossier de douane de la commande.',
+            'intro' => 'Une ligne par commande ouverte correspondant aux filtres. Le bouton Groupe du tableau regroupe les lignes par Vendeur ou par Étape actuelle. Tri par défaut sur Jours d\'inactivité, du plus grand au plus petit, avec 25 lignes par page (10, 25, 50 ou 100 possibles). La recherche porte sur le numéro de commande, le numéro de contrat, le vendeur et le statut. Le menu des colonnes permet d\'afficher ou de masquer des colonnes ; N° de contrat, Acheteur, Devise, Date de Commande, Statut de l\'opération, Statut des documents, Dernière mise à jour par et Dernière correspondance sont masquées au départ. La recherche porte aussi sur les noms et codes de produits. Les colonnes calculées à partir des derniers enregistrements (statuts, Dernière opération, Dernière mise à jour par) ne peuvent être ni recherchées ni triées. Les colonnes de statut viennent de la dernière expédition (plus grand numéro d\'enregistrement) et du dernier dossier de douane de la commande.',
             'items' => [
                 'ro_number' => [
                     'title' => 'Numéro du bon de commande',
                     'meaning' => 'Le numéro de la commande enregistrée. Survolez-le pour voir la Date de Commande.',
                 ],
                 'contract_no' => [
-                    'title' => 'N° de Contrat',
+                    'title' => 'N° de contrat',
                     'meaning' => 'Le numéro de contrat de la commande. Masqué au départ.',
                 ],
                 'sellerCompany.name' => [

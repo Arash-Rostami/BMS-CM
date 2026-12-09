@@ -27,9 +27,9 @@ trait HasFormattedName
 
         $dept = $this->costCenter?->{$fa ? 'name' : 'english_name'}
             ?? $this->department?->{$fa ? 'name' : 'english_name'}
-            ?? $s('dept', 'نامشخص', 'Unknown');
+            ?? __('resources/general/strings.formatted_name.unknown_department');
 
-        $name = $this->requester?->name ?? 'N/A';
+        $name = $this->requester?->name ?? __('resources/general/strings.empty_value');
         $idValue = $this->pr_number ?? $this->id;
 
         if (! $withDates) {

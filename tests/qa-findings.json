@@ -218,7 +218,7 @@
             "result": "fail",
             "note": "Search must be added to both the resource's own table search and the app's global/dashboard search.",
             "scope": "bank_profile",
-            "status": "fixed/verified — the table's own search is fixed (see L01). The app-wide paths were already correctly wired, not newly built: Filament's native global search via getGloballySearchableAttributes() (includes bp_number, order_number, and extra-attribute columns — covered by test_globally_searchable_attributes_include_extra_attribute_columns, green), and this app's custom spotlight/dashboard search via SearchService::PIPELINE (BankProfile is one of the 8 operational models) + BankProfile::scopeSearchAll() (app/Models/Traits/BankProfile/HasSearchableRelations.php — correctly qualifies every column, e.g. bank_profiles.bp_number, no ambiguous-column risk)."
+            "status": "fixed/verified — the table's own search is fixed (see L01). The app-wide paths were already correctly wired, not newly built: Filament's native global search via getGloballySearchableAttributes() (includes bp_number, order_number, and extra-attribute columns — covered by test_globally_searchable_attributes_include_extra_attribute_columns, green), and this app's custom spotlight/dashboard search via SearchRegistry::PIPELINE (BankProfile is one of the 8 operational models) + BankProfile::scopeSearchAll() (app/Models/Traits/BankProfile/HasSearchableRelations.php — correctly qualifies every column, e.g. bank_profiles.bp_number, no ambiguous-column risk)."
         },
         "P01_role_permissions": {
             "result": "skipped_manual",

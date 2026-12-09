@@ -37,7 +37,7 @@ return [
         'declaration_no' => 'شماره اظهارنامه',
         'contract_no' => 'شماره قرارداد',
         'shipment_no' => 'شماره محموله',
-        'registered_order' => 'ثبت سفارش',
+        'registered_order' => 'سفارش ثبت‌شده',
         'clearance_type' => 'نوع ترخیص',
         'commitment_balance' => 'مانده تعهد',
         'clearance_date' => 'تاریخ ترخیص',
@@ -66,7 +66,7 @@ return [
         'section_notes' => 'یادداشت‌ها و پیوست‌ها',
 
         'custom_no' => 'شماره امور گمرکی و ترخیص',
-        'registered_order' => 'ثبت سفارش',
+        'registered_order' => 'سفارش ثبت‌شده',
         'shipment' => 'محموله',
         'contract_no' => 'شماره قرارداد',
         'declaration_no' => 'شماره اظهارنامه (کوتاژ)',
@@ -87,7 +87,7 @@ return [
         'attachments' => 'پیوست‌ها',
 
         'helper_custom_no' => 'این شماره برای رهگیری گمرکی به‌طور خودکار ایجاد شده و قفل است.',
-        'helper_shipment' => 'با انتخاب محموله، ثبت سفارش و شماره قرارداد آن به‌طور خودکار برای شما تکمیل می‌شود.',
+        'helper_shipment' => 'با انتخاب محموله، سفارش ثبت‌شده و شماره قرارداد آن به‌طور خودکار برای شما تکمیل می‌شود.',
         'helper_declaration_no' => 'شماره اظهارنامه صادرشده توسط گمرک ایران برای این محموله (کوتاژ).',
         'helper_commitment_balance' => 'مانده تعهد ارزی برای این ترخیص.',
 
@@ -113,7 +113,7 @@ return [
     ],
     'filters' => [
         'contract_no' => 'شماره قرارداد',
-        'registered_order' => 'ثبت سفارش',
+        'registered_order' => 'سفارش ثبت‌شده',
         'clearance_status' => 'وضعیت ترخیص',
         'bank_guarantee_status' => 'وضعیت ضمانت بانکی',
         'commitment_status' => 'وضعیت تعهد',

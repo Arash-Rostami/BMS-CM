@@ -31,7 +31,7 @@ return [
         ['title' => 'Negotiate price and terms', 'description' => 'Reach final agreement.'],
         ['title' => 'Request and review sample', 'description' => 'If required.'],
         ['title' => 'Obtain final proforma', 'description' => 'From the selected supplier.'],
-        ['title' => 'Approve proforma and hand off', 'description' => 'Transfer the file to order registration.'],
+        ['title' => 'Approve proforma and hand off', 'description' => 'Transfer the file for registration in NTSW.'],
     ],
 
     'dos' => [

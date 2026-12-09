@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'tab_label' => 'Desk Reference: Order Registration',
-    'scope_label' => 'Order registration and currency allocation stage',
+    'tab_label' => 'Desk Reference: Registered Order',
+    'scope_label' => 'NTSW order registration and currency allocation',
     'covers' => ['registeredOrder', 'bankProfile'],
 
     'tips' => [

@@ -4,7 +4,7 @@ return [
     'navigation_group' => [
         'base' => '【#】 Données de Base',
         'operational_first' => '【1】 DA Gest.',
-        'operational_second' => '【2】 CE Gest.',
+        'operational_second' => '【2】 Commandes enregistrées',
         'operational_third' => '【3】 Fin. Gest.',
         'operational_fourth' => '【4】 Log. Gest.',
         'alerts' => '【!】 Journaux & Alertes',

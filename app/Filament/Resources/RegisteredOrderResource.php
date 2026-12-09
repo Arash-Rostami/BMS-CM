@@ -23,6 +23,7 @@ use App\Filament\Resources\Operational\RegisteredOrderResource\Traits\Table as R
 use App\Filament\Traits\HasDeskReferenceAction;
 use App\Filament\Traits\HasExtraAttributesManagement;
 use App\Filament\Traits\HasGlobalSearchConvention;
+use App\Filament\Traits\HasItemsView;
 use App\Filament\Traits\HasResourcePermissions;
 use App\Filament\Traits\HasStatusWorkflow;
 use App\Models\RegisteredOrder;
@@ -35,7 +36,6 @@ use Filament\Actions\EditAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
-use Filament\Forms\Components\Repeater;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -43,8 +43,6 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Grouping\Group as TableGroup;
 use Filament\Tables\Table as FilamentTable;
@@ -54,7 +52,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class RegisteredOrderResource extends Resource
 {
-    use HasDeskReferenceAction, HasExtraAttributesManagement, HasGlobalSearchConvention, HasResourcePermissions, HasStatusWorkflow, RegisteredOrderFilters, RegisteredOrderForm, RegisteredOrderInfolist, RegisteredOrderTable;
+    use HasDeskReferenceAction, HasExtraAttributesManagement, HasGlobalSearchConvention, HasItemsView, HasResourcePermissions, HasStatusWorkflow, RegisteredOrderFilters, RegisteredOrderForm, RegisteredOrderInfolist, RegisteredOrderTable;
 
     protected static ?string $model = RegisteredOrder::class;
 
@@ -95,36 +93,7 @@ class RegisteredOrderResource extends Resource
                                                 static::getBuyerField(),
                                             ])->columns(3),
 
-                                        Section::make(__('resources/registeredOrder/strings.form.section_line_items'))
-                                            ->schema([
-                                                Repeater::make('items')
-                                                    ->relationship()
-                                                    ->hiddenLabel()
-                                                    ->schema([
-                                                        static::getItemProductIdField(),
-                                                        static::getItemQuantityField(),
-                                                        static::getItemUnitPriceField(),
-                                                        static::getItemUnitField(),
-                                                        static::getItemEntranceFeeField(),
-                                                        static::getItemShippingCostField(),
-                                                        static::getItemExtraCostField(),
-                                                        static::getItemNetWeightField(),
-                                                        static::getItemGrossWeightField(),
-                                                        static::getItemLineTotalField(),
-                                                        static::getItemPackingDetailsField(),
-                                                        static::getItemNotesToggle(),
-                                                        static::getItemDescriptionField(),
-                                                    ])
-                                                    ->columns(15)
-                                                    ->defaultItems(0)
-                                                    ->live()
-                                                    ->addActionLabel(__('resources/registeredOrder/strings.form.add_item'))
-                                                    ->afterStateUpdated(fn (Get $get, Set $set) => static::updateTotal($get, $set))
-                                                    ->afterStateHydrated(fn (Get $get, Set $set) => static::updateTotal($get, $set))
-                                                    ->deleteAction(fn ($action) => $action->after(fn (Get $get, Set $set) => static::updateTotal($get, $set)))
-                                                    ->addAction(fn ($action) => $action->after(fn (Get $get, Set $set) => static::updateTotal($get, $set)))
-                                                    ->mutateRelationshipDataBeforeFillUsing(fn (array $data): array => $data),
-                                            ]),
+                                        ...static::itemsInline(),
                                     ])
                                     ->columnSpan(['lg' => 2]),
 
@@ -142,6 +111,8 @@ class RegisteredOrderResource extends Resource
                                             ]),
                                     ])
                                     ->columnSpan(['lg' => 1]),
+
+                                ...static::itemsFullWidth(),
                             ])->columns(3),
 
                         Tab::make(__('resources/registeredOrder/strings.form.tab_insurance'))
@@ -341,6 +312,7 @@ class RegisteredOrderResource extends Resource
         return TableComponents::emptyState($table
             ->columns([
                 static::showSource(),
+                TableComponents::showItemSummary(),
                 static::showId(),
                 TableComponents::showPurchaseRequests(),
                 TableComponents::showProformaInvoices(),
@@ -367,6 +339,8 @@ class RegisteredOrderResource extends Resource
                 static::getIncotermsFilter(),
                 static::getCreatorFilter(),
                 static::getTrashedFilter(),
+                static::getItemProductFilter(),
+                static::getRoContractFilter(),
                 static::getCreationDateFilter(),
             ])
             ->filtersFormColumns(3)

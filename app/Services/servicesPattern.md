@@ -2,9 +2,9 @@
 
 ## Overview
 
-21 single-file services (this doc's full subject), plus three multi-file subsystems living in their own subdirectories — **`app/Services/Reports/`** (the reporting engine: euro `FxRateService`, `ShipmentCurrencyResolver` (double-encoded invoice header guard), `ReportStages`, filters, data checks cached under the `SmartCacheManager` model key `'ReportCheck'` (invalidated by `ReportCheckObserver` / `EntityAttributeObserver` through `CheckRegistry::invalidate()`) and one service per report for all seven reports; see `app/Services/Reports/reportsPattern.md`), **`app/Services/Calendar/`** (the Calendar Rules engine: `Sync/` rule→hits + model-save routing, `Display/` month grid presenter, plus modules/path-resolver/alerts/activity; see `app/Services/Calendar/calendarPattern.md`) and **`app/Services/Imports/`** — the shared bulk-import pipeline used by every module's Filament `Importer` classes. It's cohesive enough (12 files: column-definition/factory/pipeline core + 5 pipeline stages + supporting helpers) to warrant its own dedicated doc rather than folding into this one — see `app/Services/Imports/importsPattern.md`, not duplicated here.
+21 single-file services (this doc's full subject), plus four multi-file subsystems living in their own subdirectories — **`app/Services/Search/`** (global record search: spotlight, attached-pipeline chain, history feed and `SearchLinkService`; see `app/Services/Search/searchPattern.md`), **`app/Services/Reports/`** (the reporting engine: euro `FxRateService`, `ShipmentCurrencyResolver` (double-encoded invoice header guard), `ReportStages`, filters, data checks cached under the `SmartCacheManager` model key `'ReportCheck'` (invalidated by `ReportCheckObserver` / `EntityAttributeObserver` through `CheckRegistry::invalidate()`) and one service per report for all seven reports; see `app/Services/Reports/reportsPattern.md`), **`app/Services/Calendar/`** (the Calendar Rules engine: `Sync/` rule→hits + model-save routing, `Display/` month grid presenter, plus modules/path-resolver/alerts/activity; see `app/Services/Calendar/calendarPattern.md`) and **`app/Services/Imports/`** — the shared bulk-import pipeline used by every module's Filament `Importer` classes. It's cohesive enough (12 files: column-definition/factory/pipeline core + 5 pipeline stages + supporting helpers) to warrant its own dedicated doc rather than folding into this one — see `app/Services/Imports/importsPattern.md`, not duplicated here.
 
-The 18 single-file services below are all stateless (static methods) or trivially container-resolvable (plain constructor, no dependencies). None extend a shared base class or implement a shared interface — each is a standalone class grouped here only by directory convention. Two caching strategies coexist and must not be conflated:
+The 18 single-file services documented below are all stateless (static methods) or trivially container-resolvable (plain constructor, no dependencies). None extend a shared base class or implement a shared interface — each is a standalone class grouped here only by directory convention. Two caching strategies coexist and must not be conflated:
 
 | Strategy | Used by | Shape |
 |---|---|---|
@@ -12,7 +12,7 @@ The 18 single-file services below are all stateless (static methods) or triviall
 | Plain `Cache::remember('analytics:{key}', 300, ...)` | `AnalyticsService`'s 6 cross-model aggregate methods | No registry, no bulk invalidation — 5-minute TTL is the only eviction |
 | Plain `Cache::remember()` with a bespoke key | `DashboardStats` (`dashboard_counts:{userId}`), `WorkspaceSearchService` (`workspace_columns:{connection}:{table}` — the `{connection}` part is the literal string `default` at runtime, since the model's `getConnectionName()` is null in this code path, not `mysql`), `Workflow::insightGroups()` (`desk_reference_insight_groups:{locale}`, lives in the Livewire component, not a Service) | One-off keys, no shared registry |
 
-Static-only services (`CodeGenerator`, `DashboardStats`, `DeskReferenceGroups`, `PermissionLabeler`, `SmartCacheManager`, `AnalyticsService`, `ExceptionPresenter`, `StatusWorkflow`) are called directly by class name. Constructor-instantiable services (`Country`, `FileUploadManager`, `GreetingService`, `InvoicePdfService`, `NotificationEvaluator`, `PersianCalendar`, `SearchService`, `WorkspaceSearchService`) are resolved via `app(Xxx::class)` or constructor injection — none declare their own constructor dependencies, so Laravel's container resolves them with zero binding config, except `PersianCalendar`, which has an explicit (redundant) `singleton` binding in `CalendarServiceProvider`. `DocChecklistMatcher` is static-only despite living conceptually next to `FileUploadManager`.
+Static-only services (`CodeGenerator`, `DashboardStats`, `DeskReferenceGroups`, `PermissionLabeler`, `SmartCacheManager`, `AnalyticsService`, `ExceptionPresenter`, `StatusWorkflow`) are called directly by class name. Constructor-instantiable services (`Country`, `FileUploadManager`, `GreetingService`, `InvoicePdfService`, `NotificationEvaluator`, `PersianCalendar`, `WorkspaceSearchService`) are resolved via `app(Xxx::class)` or constructor injection — none declare their own constructor dependencies, so Laravel's container resolves them with zero binding config, except `PersianCalendar`, which has an explicit (redundant) `singleton` binding in `CalendarServiceProvider`. `DocChecklistMatcher` is static-only despite living conceptually next to `FileUploadManager`.
 
 ---
 
@@ -141,7 +141,7 @@ Counts all 8 operational models (`Payment`, `PurchaseRequest`, `ProformaInvoice`
 public static function all(): array   // [group_key => translated content array]
 ```
 
-Reads 4 fixed lang groups (`request_approval`, `order_processing`, `procurement_payment`, `logistics`) from the `deskReference/{group}` namespace via `Lang::has()` + `__()`, skipping any group whose translation is entirely empty (`terms`/`process`/`dos`/`donts`/`tips` all empty). Not cached itself — its sole consumer, `Livewire\LandingPage\Workflow::insightGroups()`, wraps the whole result in `Cache::remember('desk_reference_insight_groups:{locale}', 1 hour, ...)` one layer up, since the resolved translation array has no closures (safe to cache) unlike `SearchService::registry()`/`chainMeta()`, which do carry closures and are deliberately never cached. This is the data source for the landing page's Workflow tab tip cards, and is unrelated to `HasDeskReferenceAction` (the header-action modal on each Resource's List page, which reads `config('desk-reference.php')` directly, not this service).
+Reads 4 fixed lang groups (`request_approval`, `order_processing`, `procurement_payment`, `logistics`) from the `deskReference/{group}` namespace via `Lang::has()` + `__()`, skipping any group whose translation is entirely empty (`terms`/`process`/`dos`/`donts`/`tips` all empty). Not cached itself — its sole consumer, `Livewire\LandingPage\Workflow::insightGroups()`, wraps the whole result in `Cache::remember('desk_reference_insight_groups:{locale}', 1 hour, ...)` one layer up, since the resolved translation array has no closures (safe to cache) unlike `SearchRegistry::all()`/`meta()`, which do carry closures and are deliberately never cached. This is the data source for the landing page's Workflow tab tip cards, and is unrelated to `HasDeskReferenceAction` (the header-action modal on each Resource's List page, which reads `config('desk-reference.php')` directly, not this service).
 
 ---
 
@@ -285,25 +285,8 @@ public function jalaliToGregorian(int $jalaliYear): int
 
 ## `SearchService`
 
-Backs `SearchController`'s two endpoints (`/api/search/spotlight`, `/api/search/chain`) — global record search and the "attached pipeline" chain view. The most complex service in this layer; see also CLAUDE.md's `SearchController` section for the HTTP-level contract.
+Backs `SearchController`'s four read endpoints (spotlight, chain, history, audit). It is now the facade of the `app/Services/Search/` subsystem (registry, hit finder, result grouper, link walker, chain builder, history feed); **`app/Services/Search/searchPattern.md` owns the full contract** — input contract, authorization, spotlight/chain/history behavior, hazards and tests.
 
-```php
-public function emptyResponse(): array
-public function search(string $term): array                    // spotlight search
-public function chain(string $type, int $id): array             // attached-pipeline chain for one anchor record
-```
-
-**`registry()`** (private, rebuilt per call — carries closures, deliberately never cached) is the single source of per-model search config: 8 operational + 7 master-data model entries, each with `model`, `icon`, `color` (mapped to a Tailwind `THEME` class string), `by_user` (whether an unmatched search term additionally tries `user_id = $byUser->id`), `url` (edit-route closure), `label`, `search` (columns), `with` (eager loads), `progress` (columns used for the completion-% ring), `title` (display-title closure), `details` (label/closure pairs for the result card, deliberately excluding whatever the chain view already shows for that model).
-
-**Controller input contract (`SearchController`, and `WorkspaceController` for `/workspace/records`):** only a STRING `q` / `type` and a numeric `id` are honoured; any other shape (arrays, objects, missing) is treated as empty and answers the empty response, never a 500. The HTTP layer is pinned by `tests/Feature/Http/{Search,Workspace}ControllerTest.php`.
-
-**Authorization (2026-09-17):** both public methods gate per pipeline model via `userCan($cfg['model'])`/`userCan($registry[$type]['model'])` (`app/Utils/helpersPattern.md`) — before this, any authenticated user could pull any model's full record regardless of their actual Spatie permissions. `search()` silently `continue`s past a registry entry the user can't view (a spotlight hit for a model you can't see just doesn't appear — no error). `chain($type, $id)` returns the empty `['anchor' => null, 'chain' => []]` response if the user can't view the anchor's own type; for the other 7 pipeline stages in a permitted chain, the `attached` boolean is always accurate (harmless — it's an aggregate fact, not a record) but that stage's `records[]` (and therefore its `extras`) stays empty unless the user also has `.view` on that stage's model — so a `purchase_request.view`-only user sees which stages are attached, but never another model's field-level data.
-
-**`search($term)`**: for each registry entry, finds the latest record matching any `search` column via `LIKE` (term is `addcslashes`-escaped against `% _ \`), or — if nothing matched and `by_user` is enabled and the term also matched a `User` by name — the latest record by that user. Returns `results[]` (one per model with a hit — `buildResult()` also emits `status`, the localized status name via the registry's eager-loaded `status` relation, `''` for models without one (e.g. ProformaInvoice has no status relation; `method_exists` guards it), rendered as a chip on the Search tab's result cards, 2026-10-10) + a `breadcrumb` built from which pipeline stages were found (`buildBreadcrumb()`: stages before the last-found stage are `missing`, after are `upcoming`, found ones are `completed` — this is the *search-match* breadcrumb, distinct from the chain's *attachment* breadcrumb) + `by_user`.
-
-**`chain($type, $id)`**: resolves the anchor record, then walks `SearchService::PIPELINE` (the 8 operational stages, single source of truth for pipeline order) using `chainMeta()` (private, per-model `identifier`/`status_columns`/`extra` fields + a `ros` resolution strategy + a `fetch` closure). Registered Order (RO) id resolution (`resolveRoIds()`) branches per anchor type: `self` (anchor IS the RO), `payment` (anchor is a `Payment`, resolves via its polymorphic `targetable` — RO directly, or PO → RO via `PurchaseOrder::registeredOrders()`), or a named `relation` (belongsTo/pivot, loaded via `loadMissing`). As it walks the pipeline it accumulates `poIds`/`shipmentIds` from the PO/Shipment stages' own resolved records, since `Custom` needs both RO ids and shipment ids, and `Payment` needs both RO and PO ids. All FK/lookup labels (`Status`, `Company`, `Bank`, `Currency`) are resolved in **one batched `whereIn` pass per type** across the entire chain (`refs` accumulator collected during the per-record build, resolved once via `resolveMap()` after the full walk) — N+1-free by construction, not by later optimization. Returns `anchor`, `chain[]` (8 entries, each `attached` bool + `records[]`), and `breadcrumb` (`completed`/`missing` per stage, derived purely from `attached`).
-
-Date formatting inside chain `extra` fields (`type: 'date'`) branches on `app()->getLocale() === 'fa'` → `toPersianDate()`, else a private `self::d()` Gregorian `Y-m-d` formatter — distinct from the rest of the app's `maybeJalali()`/session-based convention, since this is read-only API output, not a form field.
 
 ---
 
@@ -332,9 +315,15 @@ public static function isTerminal(Status $status): bool
 
 ---
 
+## `SearchLinkService`
+
+Attaches/detaches a PR/PI/PO to a RegisteredOrder behind `POST /api/search/link` — the only write path of the Search subsystem. Lives in `app/Services/Search/SearchLinkService.php`; `app/Services/Search/searchPattern.md` (section 8) owns the contract.
+
+---
+
 ## `WorkspaceSearchService`
 
-Backs `WorkspaceController::records()` — the landing-page "pin a record" search, config-driven via `config/workspace.php`'s resource whitelist.
+Backs `WorkspaceController::records()` — the landing-page "pin a record" search, config-driven via `config/workspace.php`'s resource whitelist. The controller's input contract (string-only `q`, 100-char cap, empty response on bad shapes) is in `app/Services/Search/searchPattern.md` section 3.
 
 ```php
 public function search(string $resource, string $term): array

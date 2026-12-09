@@ -49,6 +49,7 @@ trait Table
     public static function showBlNumber(): TextColumn
     {
         return TextColumn::make('bl_number')
+            ->placeholder(__('resources/general/strings.empty.not_issued'))
             ->label(__('resources/shipment/strings.table.bl_number'))
             ->searchable()
             ->copyable()
@@ -58,6 +59,7 @@ trait Table
     public static function showCarrier(): TextColumn
     {
         return TextColumn::make('carrier.name')
+            ->placeholder(__('resources/general/strings.empty.not_assigned'))
             ->label(__('resources/shipment/strings.table.carrier'))
             ->sortable()
             ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('carrier', fn ($q) => $q->searchCompany($search)))
@@ -68,6 +70,7 @@ trait Table
     public static function showTotalNetWeight(): TextColumn
     {
         return TextColumn::make('total_net_weight')
+            ->placeholder(__('resources/general/strings.empty.not_entered'))
             ->label(__('resources/shipment/strings.table.total_net_weight'))
             ->numeric(2)
             ->sortable()
@@ -77,6 +80,7 @@ trait Table
     public static function showTotalGrossWeight(): TextColumn
     {
         return TextColumn::make('total_gross_weight')
+            ->placeholder(__('resources/general/strings.empty.not_entered'))
             ->label(__('resources/shipment/strings.table.total_gross_weight'))
             ->numeric(2)
             ->sortable()
@@ -86,6 +90,7 @@ trait Table
     public static function showGrandTotal(): TextColumn
     {
         return TextColumn::make('grand_total')
+            ->placeholder(__('resources/general/strings.empty.not_entered'))
             ->label(__('resources/shipment/strings.table.grand_total'))
             ->numeric(2)
             ->sortable()
@@ -158,7 +163,7 @@ trait Table
                     default => 'warning',
                 };
             })
-            ->toggleable();
+            ->toggleable(isToggledHiddenByDefault: true);
     }
 
     public static function showDocStatus(): TextColumn
@@ -205,7 +210,7 @@ trait Table
                 'on_track' => 'success',
                 default => 'gray',
             })
-            ->toggleable();
+            ->toggleable(isToggledHiddenByDefault: true);
     }
 
     public static function showId(): TextColumn
@@ -240,6 +245,7 @@ trait Table
     public static function showRegisteredOrder(): TextColumn
     {
         return TextColumn::make('registeredOrder.ro_number')
+            ->placeholder(__('resources/general/strings.empty.not_linked'))
             ->label(__('resources/shipment/strings.table.registered_order'))
             ->searchable(
                 query: fn (Builder $query, string $search) => $query->whereHas(

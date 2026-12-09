@@ -4,16 +4,16 @@ return [
 
     'single' => [
 
-        'label' => 'Detach',
+        'label' => 'Unlink',
 
         'modal' => [
 
-            'heading' => 'Detach :label',
+            'heading' => 'Unlink :label',
 
             'actions' => [
 
                 'detach' => [
-                    'label' => 'Detach',
+                    'label' => 'Unlink',
                 ],
 
             ],
@@ -23,7 +23,7 @@ return [
         'notifications' => [
 
             'detached' => [
-                'title' => 'Detached',
+                'title' => 'Link removed',
             ],
 
         ],
@@ -32,16 +32,16 @@ return [
 
     'multiple' => [
 
-        'label' => 'Detach selected',
+        'label' => 'Unlink selected',
 
         'modal' => [
 
-            'heading' => 'Detach selected :label',
+            'heading' => 'Unlink selected :label',
 
             'actions' => [
 
                 'detach' => [
-                    'label' => 'Detach',
+                    'label' => 'Unlink',
                 ],
 
             ],
@@ -51,7 +51,7 @@ return [
         'notifications' => [
 
             'detached' => [
-                'title' => 'Detached',
+                'title' => 'Link removed',
             ],
 
         ],

@@ -40,7 +40,7 @@ return [
         'other_charges' => 'Other Charges',
         'total_amount' => 'Total Amount ⚡',
         'notes' => 'Notes',
-        'contract_no' => 'Contract No.',
+        'contract_no' => 'Contract no.',
         'buyer_comm_card_num' => 'Buyer\'s Commercial Card No.',
         'validity_date' => 'Validity Date',
         'delivery_terms' => 'Delivery Terms',

@@ -450,12 +450,13 @@ class LandingPageAttentionTest extends TestCase
         $viewable = $this->actingAsUserWithPermissions(['purchase_request.view']);
 
         $html = Livewire::test(LandingPage::class)->assertSee(__('resources/dashboard/strings.landing_page.attention.tab'))->html();
-        $position = fn (string $id): int => (int) strrpos($html, "activeTab = '{$id}'");
+        $position = fn (string $id): int => (int) strrpos($html, "data-tab=\"{$id}\"");
         $positions = array_map($position, ['customize', 'workflow', 'attention', 'search', 'features']);
         $sorted = $positions;
         sort($sorted);
         $this->assertSame($sorted, $positions, 'Tab order: Customize, Workflow, Needs attention, Search, then the right-aligned Features.');
         $this->assertGreaterThan(0, $positions[0]);
+        $this->assertStringNotContainsString('data-tab="audit"', $html);
         $this->warmedCacheKeys[] = 'dashboard_counts:'.$viewable->id;
     }
 

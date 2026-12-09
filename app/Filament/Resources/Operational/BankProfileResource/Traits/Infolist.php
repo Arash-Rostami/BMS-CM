@@ -29,7 +29,7 @@ trait Infolist
             ->schema([
                 TextEntry::make('path')
                     ->hiddenLabel()
-                    ->formatStateUsing(fn (string $state): string => basename($state))
+                    ->formatStateUsing(fn (?string $state): string => basename((string) $state))
                     ->tooltip(fn ($record) => $record->name ?? '')
                     ->icon('heroicon-m-paper-clip')
                     ->color('primary')

@@ -16,10 +16,10 @@ class ProformaInvoiceExporter
      */
     public static function write(Builder $query, string $absolutePath): int
     {
-        $labels = ProformaInvoiceImporter::columnLabels();
+        $labels = static::columnLabels();
 
         $records = $query
-            ->with(['sellerCompany', 'buyerCompany', 'mainCurrency', 'secondaryCurrency', 'items.product'])
+            ->with(['sellerCompany', 'buyerCompany', 'mainCurrency', 'secondaryCurrency', 'registeredOrders', 'items.product'])
             ->orderBy('id')
             ->lazy();
 
@@ -48,6 +48,15 @@ class ProformaInvoiceExporter
     }
 
     /**
+     * @return array<string, string>
+     */
+    public static function columnLabels(): array
+    {
+        return ProformaInvoiceImporter::columnLabels()
+            + ['ro_contract' => __('resources/general/strings.relevant_module.table.ro_contract')];
+    }
+
+    /**
      * @param  array<string, string>  $labels
      * @return array<int, string>
      */
@@ -56,6 +65,7 @@ class ProformaInvoiceExporter
         $values = array_fill_keys(array_keys($labels), '');
 
         $values['invoice_no'] = (string) $record->invoice_no;
+        $values['ro_contract'] = $record->registeredOrders->pluck('contract_no')->filter()->unique()->implode(' | ');
         $values['invoice_date'] = static::jalaliDate($record->invoice_date);
         $values['contract_no'] = static::escapeCsvFormula((string) ($record->contract_no ?? ''));
         $values['buyer_comm_card_num'] = static::escapeCsvFormula((string) ($record->buyer_comm_card_num ?? ''));

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\General\GroupsItems;
 use App\Models\Traits\General\HasCustomAttributes;
 use App\Models\Traits\General\HasReliableCodeGeneration;
 use App\Models\Traits\General\LogsAudit;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class ProformaInvoice extends Model
 {
     use ExclusiveRelationships,
+        GroupsItems,
         HasCustomAttributes,
         HasFactory,
         HasFormattedName,
@@ -74,4 +76,9 @@ class ProformaInvoice extends Model
         'other_charges' => 'decimal:5',
         'total_amount' => 'decimal:5',
     ];
+
+    protected function itemLineAmount($line): float
+    {
+        return (float) $line->total_amount;
+    }
 }

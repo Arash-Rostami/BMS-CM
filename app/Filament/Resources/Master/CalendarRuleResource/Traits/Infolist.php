@@ -37,7 +37,7 @@ trait Infolist
     {
         return TextEntry::make('subject')
             ->label(__('resources/calendarRule/strings.infolist.subject'))
-            ->formatStateUsing(fn (string $state): string => CalendarModules::label($state));
+            ->formatStateUsing(fn (?string $state): string => CalendarModules::label((string) $state));
     }
 
     public static function viewFilters(): TextEntry
@@ -53,7 +53,7 @@ trait Infolist
     {
         return TextEntry::make('date_path')
             ->label(__('resources/calendarRule/strings.infolist.date_path'))
-            ->formatStateUsing(fn (string $state, CalendarRule $record): string => app(CalendarPathResolver::class)->datePathOptions($record->subject)[$state] ?? $state);
+            ->formatStateUsing(fn (?string $state, CalendarRule $record): string => app(CalendarPathResolver::class)->datePathOptions($record->subject)[$state] ?? (string) $state);
     }
 
     public static function viewDayShift(): TextEntry

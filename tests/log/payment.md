@@ -18,3 +18,4 @@
 - Typing an IBAN now warns you if it differs from the last IBAN used for that payee — a quick check against entering the wrong bank details.
 - Importing a file missing a required value now shows a clear message instead of a technical error.
 - The "View Record" button in notifications about a payment now opens the record's page — it previously led to a page-not-found.
+- A new "RO Contract" column shows the contract number(s) of the registered order(s) behind the payment — its direct target or the order a targeted purchase order/bank profile belongs to — with "Not related to any contract" when there is none. Exported files carry the same column.

@@ -2,6 +2,8 @@
 
 namespace App\Livewire\LandingPage;
 
+use App\Models\RegisteredOrder;
+use App\Services\Search\SearchAuditor;
 use Livewire\Component;
 
 class Search extends Component
@@ -45,6 +47,22 @@ class Search extends Component
         'slate' => 'bg-slate-100 text-slate-600 dark:bg-white/5 dark:text-slate-400',
     ];
 
+    public const STATUS_COLORS = [
+        'Authorized' => 'green',
+        'Approved' => 'green',
+        'Allocated' => 'green',
+        'Purchased' => 'green',
+        'Received' => 'green',
+        'Submitted' => 'blue',
+        'In transit' => 'blue',
+        'Under Review' => 'blue',
+        'Awaiting Bank Review' => 'blue',
+        'Draft' => 'slate',
+        'Conditional' => 'yellow',
+        'Declined' => 'red',
+        'Rejected' => 'red',
+    ];
+
     public const STAGE_STATE_CLASSES = [
         'completed' => 'bg-green-50 border-green-200 text-green-700 dark:bg-green-500/10 dark:border-green-500/20 dark:text-green-400',
         'partial' => 'bg-yellow-50 border-yellow-200 text-yellow-800 dark:bg-yellow-500/10 dark:border-yellow-500/20 dark:text-yellow-400',
@@ -69,11 +87,14 @@ class Search extends Component
     public function render()
     {
         return view('livewire.landing-page.search', [
+            'auditLimit' => SearchAuditor::ROW_CAP,
+            'canAudit' => userCan(RegisteredOrder::class, 'edit') && userCan(RegisteredOrder::class),
             'icons' => self::ICONS,
             'textColors' => self::TEXT_COLORS,
             'entryColors' => self::ENTRY_COLORS,
             'progressColors' => self::PROGRESS_COLORS,
             'badgeColors' => self::BADGE_COLORS,
+            'statusBadges' => array_map(fn ($color) => self::BADGE_COLORS[$color], self::STATUS_COLORS),
             'stageStateClasses' => self::STAGE_STATE_CLASSES,
             'stageLineClasses' => self::STAGE_LINE_CLASSES,
         ]);

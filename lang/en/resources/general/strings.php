@@ -4,6 +4,12 @@ return [
     'welcome' => 'Welcome',
     'yes' => 'Yes',
     'no' => 'No',
+    'empty_value' => 'Not set',
+    'formatted_name' => [
+        'unknown_buyer' => 'Unknown Buyer',
+        'unknown_seller' => 'Unknown Seller',
+        'unknown_department' => 'Unknown department',
+    ],
     'options' => [
         'correspondence_recipient' => [
             'type' => ['to' => 'To', 'cc' => 'Cc'],
@@ -21,8 +27,8 @@ return [
         'create' => 'Create',
         'add_record' => '˙⋆✮ Create New',
         'add_record_tooltip' => 'Add a new related record',
-        'attach_record' => '˙⋆✮ Attach Existing',
-        'attach_record_tooltip' => 'Attach an existing related record',
+        'attach_record' => '˙⋆✮ Link Existing',
+        'attach_record_tooltip' => 'Link an existing record',
         'view' => 'View',
         'edit' => 'Update',
         'delete' => 'Delete',
@@ -46,6 +52,21 @@ return [
             'notification' => 'Selected items have been deactivated successfully.',
         ],
     ],
+    'empty' => [
+        'not_scheduled' => 'Not scheduled',
+        'not_issued' => 'Not issued yet',
+        'not_assigned' => 'Not assigned',
+        'not_entered' => 'Not entered',
+        'not_linked' => 'Not linked',
+        'no_target' => 'No linked product or category',
+    ],
+    'filters' => [
+        'product' => 'Product',
+        'product_prompt' => 'Enter a product name or code',
+        'contract_prompt' => 'Enter a contract number',
+        'contract' => 'Registered Order contract no.',
+        'without_ro' => 'Without a registered order',
+    ],
     'usage_guard' => [
         'blocked' => 'This record is still referenced by :count other record(s) and cannot be deleted or deactivated.',
         'in_use_count' => 'In Use (Records)',
@@ -68,6 +89,10 @@ return [
             'purchase_orders' => 'Related Purchase Orders',
             'proforma_invoices' => 'Related Proforma Invoices',
             'registered_orders' => 'Related Registered Orders',
+            'ro_contract' => 'Registered Order contract no.',
+            'not_related_to_contract' => 'No linked contract',
+            'items' => 'Items',
+            'no_items' => 'No items',
         ],
     ],
     'attachments' => [

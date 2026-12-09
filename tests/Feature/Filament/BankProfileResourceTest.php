@@ -966,7 +966,7 @@ class BankProfileResourceTest extends TestCase
         // BankProfile's exporter this session) must fail this test, not slip through unnoticed.
         $this->assertCount(12, BankProfileImporter::getColumns());
         $this->assertCount(12, BankProfileImporter::columnLabels());
-        $this->assertCount(41, BankProfileExporter::columnLabels());
+        $this->assertCount(42, BankProfileExporter::columnLabels());
     }
 
     public function test_filled_example_file_imports_cleanly_end_to_end(): void
@@ -1125,7 +1125,7 @@ class BankProfileResourceTest extends TestCase
 
         $labels = BankProfileExporter::columnLabels();
 
-        $this->assertCount(41, $header);
+        $this->assertCount(42, $header);
         $this->assertSame((string) $fresh->commission_equivalent, $row[$labels['commission_equivalent']]);
         $this->assertSame($fresh->getTargetableFormatted('export'), $row[$labels['targetable']]);
         $this->assertSame('Full Export Creator', $row[$labels['creator']]);

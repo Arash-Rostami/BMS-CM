@@ -196,14 +196,14 @@ return [
         ],
         'table' => [
             'title' => 'Table',
-            'intro' => 'One row per open order that matches the filters. The Group button of the table groups the rows by Seller or by Current stage. By default it is sorted by Days idle, longest first, with 25 rows per page (10, 25, 50 or 100 available). The search box looks in order number, contract number, seller and status. Use the column menu to show or hide columns; Contract Number, Buyer, Currency, Order Date, Operation status, Documentation status, Last updated by and Last correspondence are hidden at first. Search also looks in the product names and codes. Columns computed from the latest records (statuses, Last operation, Last updated by, Days idle colour) cannot be searched or sorted, only Days idle, Last activity, Stage and the plain order columns can be sorted. Status columns come from the latest shipment (highest record number) and the latest customs file of the order.',
+            'intro' => 'One row per open order that matches the filters. The Group button of the table groups the rows by Seller or by Current stage. By default it is sorted by Days idle, longest first, with 25 rows per page (10, 25, 50 or 100 available). The search box looks in order number, contract number, seller and status. Use the column menu to show or hide columns; Contract no., Buyer, Currency, Order Date, Operation status, Documentation status, Last updated by and Last correspondence are hidden at first. Search also looks in the product names and codes. Columns computed from the latest records (statuses, Last operation, Last updated by, Days idle colour) cannot be searched or sorted, only Days idle, Last activity, Stage and the plain order columns can be sorted. Status columns come from the latest shipment (highest record number) and the latest customs file of the order.',
             'items' => [
                 'ro_number' => [
                     'title' => 'Registered Order Number',
                     'meaning' => 'The number of the order. Hover to see its Order Date.',
                 ],
                 'contract_no' => [
-                    'title' => 'Contract Number',
+                    'title' => 'Contract no.',
                     'meaning' => 'The contract number of the order. Hidden by default.',
                 ],
                 'sellerCompany.name' => [

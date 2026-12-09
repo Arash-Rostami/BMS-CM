@@ -23,3 +23,4 @@
 - A new topbar toggle lets you switch whether clicking a row in the list opens the record (as before) or jumps straight to editing it.
 - Importing a file missing a required value now shows a clear message instead of a technical error.
 - The "View Record" button in notifications about a bank profile now opens the record's page — it previously led to a page-not-found.
+- A new "RO Contract" column shows the contract number of the registered order this bank profile belongs to — "Not related to any contract" when there is none. Exported files carry the same column.

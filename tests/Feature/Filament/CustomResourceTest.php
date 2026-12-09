@@ -992,7 +992,7 @@ class CustomResourceTest extends TestCase
         // Pinned counts — a silent column drop during a future refactor must fail this test, not slip through unnoticed.
         $this->assertCount(13, CustomImporter::getColumns());
         $this->assertCount(13, CustomImporter::columnLabels());
-        $this->assertCount(23, CustomExporter::columnLabels());
+        $this->assertCount(24, CustomExporter::columnLabels());
     }
 
     public function test_filled_example_file_imports_cleanly_end_to_end(): void

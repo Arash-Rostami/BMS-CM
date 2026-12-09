@@ -19,6 +19,7 @@ use App\Filament\Resources\Operational\ShipmentResource\Traits\Table as Shipment
 use App\Filament\Traits\HasDeskReferenceAction;
 use App\Filament\Traits\HasExtraAttributesManagement;
 use App\Filament\Traits\HasGlobalSearchConvention;
+use App\Filament\Traits\HasItemsView;
 use App\Filament\Traits\HasResourcePermissions;
 use App\Filament\Traits\HasStatusWorkflow;
 use App\Models\Shipment;
@@ -47,7 +48,7 @@ use Illuminate\Support\Str;
 
 class ShipmentResource extends Resource
 {
-    use HasDeskReferenceAction, HasExtraAttributesManagement, HasGlobalSearchConvention, HasResourcePermissions, HasStatusWorkflow, ShipmentFilters, ShipmentForm, ShipmentInfolist, ShipmentInvoiceForm, ShipmentTable;
+    use HasDeskReferenceAction, HasExtraAttributesManagement, HasGlobalSearchConvention, HasItemsView, HasResourcePermissions, HasStatusWorkflow, ShipmentFilters, ShipmentForm, ShipmentInfolist, ShipmentInvoiceForm, ShipmentTable;
 
     protected static ?string $model = Shipment::class;
 
@@ -179,7 +180,7 @@ class ShipmentResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->with(static::eagerRelations())
+            ->with([...static::eagerRelations(), 'items.product'])
             ->withExists(['customAttributes as has_commercial_invoice' => fn (Builder $query) => $query->where('key', 'commercial_invoice')])
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
@@ -335,6 +336,8 @@ class ShipmentResource extends Resource
             ->columns([
                 static::showId(),
                 static::showRegisteredOrder(),
+                TableComponents::showItemSummary(ownNames: true),
+                TableComponents::showRoContract('registeredOrder'),
                 static::showShipmentNo(),
                 static::showCarrier(),
                 static::showPart(),
@@ -368,6 +371,9 @@ class ShipmentResource extends Resource
                 static::getOverdueFilter(),
                 static::getCreationDateFilter(),
                 static::getTrashedFilter(),
+                static::getItemProductFilter(),
+                static::getRoContractFilter(),
+                static::getWithoutRegisteredOrderFilter(),
             ])
             ->filtersFormColumns(3)
             ->recordActions([

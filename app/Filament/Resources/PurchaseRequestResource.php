@@ -20,6 +20,7 @@ use App\Filament\Resources\Operational\PurchaseRequestResource\Traits\TotalCostC
 use App\Filament\Traits\HasDeskReferenceAction;
 use App\Filament\Traits\HasExtraAttributesManagement;
 use App\Filament\Traits\HasGlobalSearchConvention;
+use App\Filament\Traits\HasItemsView;
 use App\Filament\Traits\HasResourcePermissions;
 use App\Filament\Traits\HasStatusWorkflow;
 use App\Models\PurchaseRequest;
@@ -32,13 +33,10 @@ use Filament\Actions\EditAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
-use Filament\Forms\Components\Repeater;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
@@ -48,7 +46,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class PurchaseRequestResource extends Resource
 {
-    use HasDeskReferenceAction, HasExtraAttributesManagement, HasGlobalSearchConvention, HasResourcePermissions, HasStatusWorkflow, PurchaseRequestFilters, PurchaseRequestForm, PurchaseRequestInfolist, PurchaseRequestTable, TotalCostCalculation;
+    use HasDeskReferenceAction, HasExtraAttributesManagement, HasGlobalSearchConvention, HasItemsView, HasResourcePermissions, HasStatusWorkflow, PurchaseRequestFilters, PurchaseRequestForm, PurchaseRequestInfolist, PurchaseRequestTable, TotalCostCalculation;
 
     protected static ?string $model = PurchaseRequest::class;
 
@@ -82,37 +80,7 @@ class PurchaseRequestResource extends Resource
                                             ])
                                             ->columns(3),
 
-                                        Section::make(__('resources/purchaseRequest/strings.form.items'))
-                                            ->heading(__('resources/purchaseRequest/strings.form.purchase_items'))
-                                            ->schema([
-                                                Repeater::make('items')
-                                                    ->hiddenLabel()
-                                                    ->relationship()
-                                                    ->schema([
-                                                        Section::make()->schema(
-                                                            [
-                                                                static::getItemProductIdField(),
-                                                                static::getItemStatusIdField(),
-                                                                static::getItemQuantityField(),
-                                                                static::getItemUnitField(),
-                                                                static::getItemEstimatedCostField(),
-                                                                static::getItemNotesToggle(),
-                                                                static::getItemNotesField(),
-                                                            ]
-                                                        )->columns(3),
-                                                    ])
-                                                    ->live(true)
-                                                    ->defaultItems(0)
-                                                    ->minItems(1)
-                                                    ->validationMessages([
-                                                        'min' => __('resources/purchaseRequest/strings.form.validation_items_min'),
-                                                    ])
-                                                    ->afterStateUpdated(fn (Get $get, Set $set) => self::updateTotalCost($get, $set))
-                                                    ->afterStateHydrated(fn (Get $get, Set $set) => static::updateTotalCost($get, $set))
-                                                    ->deleteAction(fn ($action) => $action->after(fn (Get $get, Set $set) => self::updateTotalCost($get, $set)))
-                                                    ->addActionLabel(__('resources/purchaseRequest/strings.form.add_purchase_item'))
-                                                    ->label(false),
-                                            ]),
+                                        ...static::itemsInline(),
                                     ])
                                     ->columnSpan(['lg' => 2]),
 
@@ -130,6 +98,8 @@ class PurchaseRequestResource extends Resource
                                             ]),
                                     ])
                                     ->columnSpan(['lg' => 1]),
+
+                                ...static::itemsFullWidth(),
                             ])
                             ->columns(3),
                         static::getExtraAttributesFormTab(),
@@ -292,9 +262,11 @@ class PurchaseRequestResource extends Resource
         return TableComponents::emptyState($table
             ->columns([
                 static::showSource(),
+                TableComponents::showItemSummary(),
                 static::showID(),
                 TableComponents::showProformaInvoices(),
                 TableComponents::showRegisteredOrders(),
+                TableComponents::showRoContract('registeredOrders'),
                 TableComponents::showPurchaseOrders(),
                 static::showPrNumber(),
                 static::showRequester(),
@@ -318,6 +290,9 @@ class PurchaseRequestResource extends Resource
                 static::getCreatorFilter(),
                 static::getUpdaterFilter(),
                 static::getTrashedFilter(),
+                static::getItemProductFilter(),
+                static::getRoContractFilter(),
+                static::getWithoutRegisteredOrderFilter(),
                 static::getCreationDateFilter(),
             ])
             ->filtersFormColumns(3)

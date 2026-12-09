@@ -385,6 +385,51 @@ class PurchaseRequestModelTest extends TestCase
         $this->assertSame(['7.50000', '199.90000'], [$item->quantity, $item->estimated_cost]);
     }
 
+    public function test_grouped_item_lines_sum_the_same_name_and_unit_and_lead_with_the_larger_total(): void
+    {
+        app()->setLocale('en');
+        $pr = PurchaseRequest::factory()->create();
+        $steel = Product::factory()->create(['name' => 'لوله', 'english_name' => 'Steel pipe']);
+        $bolt = Product::factory()->create(['name' => 'پیچ', 'english_name' => 'Bolt']);
+
+        $pr->items()->create(['product_id' => $steel->id, 'quantity' => 2, 'unit' => 'kg', 'estimated_cost' => 10]);
+        $pr->items()->create(['product_id' => $steel->id, 'quantity' => 3, 'unit' => 'kg', 'estimated_cost' => 10]);
+        $pr->items()->create(['product_id' => $bolt->id, 'quantity' => 1, 'unit' => 'pcs', 'estimated_cost' => 100]);
+        $pr->items()->create(['product_id' => $steel->id, 'quantity' => 4, 'unit' => 'pcs', 'estimated_cost' => 1]);
+
+        $loaded = $pr->fresh()->load('items.product');
+
+        $this->assertSame([
+            'Bolt · 1 pcs · 100.00',
+            'Steel pipe · 5 kg · 50.00',
+            'Steel pipe · 4 pcs · 4.00',
+        ], $loaded->groupedItemLines());
+
+        app()->setLocale('fa');
+
+        $this->assertSame('پیچ · 1 pcs · 100.00', $pr->fresh()->load('items.product')->groupedItemLines()[0]);
+    }
+
+    public function test_grouped_item_rows_load_missing_relations_and_cache_per_locale_on_one_instance(): void
+    {
+        $pr = PurchaseRequest::factory()->create();
+        $bolt = Product::factory()->create(['name' => 'پیچ', 'english_name' => 'Bolt']);
+        $pr->items()->create(['product_id' => $bolt->id, 'quantity' => 1, 'unit' => 'pcs', 'estimated_cost' => 100]);
+        $record = PurchaseRequest::find($pr->id);
+
+        app()->setLocale('en');
+        $english = $record->groupedItemRows();
+        DB::enableQueryLog();
+        $again = $record->groupedItemRows();
+
+        $this->assertSame('Bolt', $english[0]['name']);
+        $this->assertSame($english, $again);
+        $this->assertCount(0, DB::getQueryLog());
+
+        app()->setLocale('fa');
+        $this->assertSame('پیچ', $record->groupedItemRows()[0]['name']);
+    }
+
     public function test_item_status_resolves_only_for_the_purchase_item_status_type(): void
     {
         $pr = PurchaseRequest::factory()->create();

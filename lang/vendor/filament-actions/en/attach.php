@@ -4,11 +4,11 @@ return [
 
     'single' => [
 
-        'label' => 'Attach',
+        'label' => 'Link',
 
         'modal' => [
 
-            'heading' => 'Attach :label',
+            'heading' => 'Link :label',
 
             'fields' => [
 
@@ -21,11 +21,11 @@ return [
             'actions' => [
 
                 'attach' => [
-                    'label' => 'Attach',
+                    'label' => 'Link',
                 ],
 
                 'attach_another' => [
-                    'label' => 'Attach & attach another',
+                    'label' => 'Link and add another',
                 ],
 
             ],
@@ -35,7 +35,7 @@ return [
         'notifications' => [
 
             'attached' => [
-                'title' => 'Attached',
+                'title' => 'Linked',
             ],
 
         ],

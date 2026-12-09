@@ -131,6 +131,44 @@ class ShipmentModelTest extends TestCase
         $this->assertSame(1, $shipment->items()->count());
     }
 
+    public function test_grouped_item_rows_fall_back_to_the_item_own_name_when_it_has_no_product(): void
+    {
+        $shipment = Shipment::factory()->create();
+        $shipment->items()->create(['name' => 'پیچ', 'english_name' => 'Own bolt', 'unit' => 'pcs', 'quantity' => 2, 'total_amount' => 40]);
+        $shipment->items()->create(['unit' => 'pcs', 'quantity' => 1, 'total_amount' => 5]);
+        $shipment->items()->create(['unit' => 'pcs', 'quantity' => 1, 'total_amount' => 3]);
+
+        app()->setLocale('en');
+        $this->assertSame(['Own bolt · 2 pcs · 40.00', '— · 1 pcs · 5.00', '— · 1 pcs · 3.00'], $shipment->fresh()->groupedItemLines());
+
+        app()->setLocale('fa');
+        $this->assertSame('پیچ', $shipment->fresh()->groupedItemRows()[0]['name']);
+    }
+
+    public function test_grouped_item_rows_prefer_the_line_own_name_over_the_linked_product(): void
+    {
+        $product = Product::factory()->create(['english_name' => 'Steel pipe']);
+        $shipment = Shipment::factory()->create();
+        $shipment->items()->create(['product_id' => $product->id, 'english_name' => 'Custom bolt', 'unit' => 'pcs', 'quantity' => 1, 'total_amount' => 9]);
+
+        app()->setLocale('en');
+        $this->assertSame('Custom bolt', $shipment->fresh()->groupedItemRows()[0]['name']);
+    }
+
+    public function test_grouped_item_rows_cost_zero_queries_on_the_shipment_table_query(): void
+    {
+        app()->setLocale('en');
+        $ids = Shipment::factory()->count(2)->create()->each(
+            fn (Shipment $shipment) => $shipment->items()->create(['product_id' => Product::factory()->create()->id, 'unit' => 'pcs', 'quantity' => 1, 'total_amount' => 9])
+        )->modelKeys();
+        $records = ShipmentResource::getEloquentQuery()->whereKey($ids)->get();
+
+        DB::enableQueryLog();
+        $records->each(fn (Shipment $shipment) => $shipment->groupedItemRows());
+
+        $this->assertCount(0, DB::getQueryLog());
+    }
+
     public function test_load_invoice_data_turns_legacy_free_text_into_option_keys(): void
     {
         $shipment = Shipment::factory()->create();

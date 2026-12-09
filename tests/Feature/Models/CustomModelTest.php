@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Models;
 
+use App\Filament\Resources\CustomResource;
 use App\Models\Custom;
+use App\Models\Product;
 use App\Models\PurchaseRequest;
 use App\Models\RegisteredOrder;
 use App\Models\Shipment;
@@ -90,6 +92,29 @@ class CustomModelTest extends TestCase
     }
 
     // Constants
+
+    public function test_grouped_item_rows_come_from_the_shipment_items_with_zero_queries_on_the_table_query(): void
+    {
+        app()->setLocale('en');
+        $shipment = Shipment::factory()->create();
+        $shipment->items()->create(['product_id' => Product::factory()->create(['english_name' => 'Bolt'])->id, 'unit' => 'pcs', 'quantity' => 2, 'total_amount' => 40]);
+        $withItems = Custom::factory()->create(['shipment_id' => $shipment->id]);
+        $withoutItems = Custom::factory()->create();
+        $records = CustomResource::getEloquentQuery()->whereKey([$withItems->id, $withoutItems->id])->get()->keyBy('id');
+
+        DB::enableQueryLog();
+        $rows = $records[$withItems->id]->groupedItemRows();
+        $empty = $records[$withoutItems->id]->groupedItemRows();
+
+        $this->assertSame([['name' => 'Bolt', 'qty' => '2 pcs', 'amount' => '40.00']], $rows);
+        $this->assertSame([], $empty);
+        $this->assertCount(0, DB::getQueryLog());
+    }
+
+    public function test_grouped_item_rows_are_empty_when_the_custom_has_no_shipment_at_all(): void
+    {
+        $this->assertSame([], Custom::factory()->make(['shipment_id' => null])->groupedItemRows());
+    }
 
     public function test_scannable_table_identifier_and_status_type_constants_are_pinned(): void
     {

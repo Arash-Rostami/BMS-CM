@@ -169,9 +169,9 @@ class PaymentResource extends Resource
             'payee',
             'currency',
             'targetable' => fn (MorphTo $morphTo) => $morphTo->morphWith([
-                PurchaseOrder::class,
-                RegisteredOrder::class,
-                BankProfile::class,
+                PurchaseOrder::class => ['registeredOrders', 'items.product'],
+                RegisteredOrder::class => ['items.product'],
+                BankProfile::class => ['registeredOrder.items.product', 'targetable'],
             ]),
             'status',
         ];
@@ -316,6 +316,8 @@ class PaymentResource extends Resource
         return TableComponents::emptyState($table
             ->columns([
                 static::showTargetable(),
+                static::showItemSummary(),
+                TableComponents::showRoContract('targetable', fn (Payment $record): array => $record->getTargetableContracts()),
                 static::showId(),
                 static::showTargetableType(),
                 static::showPaymentNo(),
@@ -339,6 +341,9 @@ class PaymentResource extends Resource
                 static::getCurrencyFilter(),
                 static::getCreatorFilter(),
                 static::getTrashedFilter(),
+                static::getItemProductFilter(),
+                static::getRoContractFilter(),
+                static::getWithoutRegisteredOrderFilter(),
                 static::getCreationDateFilter(),
             ])
             ->filtersFormColumns(3)

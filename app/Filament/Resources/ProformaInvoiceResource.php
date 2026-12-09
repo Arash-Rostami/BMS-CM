@@ -19,6 +19,7 @@ use App\Filament\Resources\Operational\ProformaInvoiceResource\Traits\TotalAmoun
 use App\Filament\Traits\HasDeskReferenceAction;
 use App\Filament\Traits\HasExtraAttributesManagement;
 use App\Filament\Traits\HasGlobalSearchConvention;
+use App\Filament\Traits\HasItemsView;
 use App\Filament\Traits\HasResourcePermissions;
 use App\Models\ProformaInvoice;
 use Filament\Actions\ActionGroup;
@@ -29,7 +30,6 @@ use Filament\Actions\EditAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
-use Filament\Forms\Components\Repeater;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
@@ -45,7 +45,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class ProformaInvoiceResource extends Resource
 {
-    use HasDeskReferenceAction, HasExtraAttributesManagement, HasGlobalSearchConvention, HasResourcePermissions, ProformaInvoiceFilters, ProformaInvoiceForm, ProformaInvoiceInfolist, ProformaInvoiceTable, TotalAmountCalculation;
+    use HasDeskReferenceAction, HasExtraAttributesManagement, HasGlobalSearchConvention, HasItemsView, HasResourcePermissions, ProformaInvoiceFilters, ProformaInvoiceForm, ProformaInvoiceInfolist, ProformaInvoiceTable, TotalAmountCalculation;
 
     protected static ?string $model = ProformaInvoice::class;
 
@@ -77,34 +77,7 @@ class ProformaInvoiceResource extends Resource
                                                 static::getBuyerCompanyIdField(),
                                             ])->columns(3),
 
-                                        Section::make(__('resources/proformaInvoice/strings.form.invoice_items'))
-                                            ->schema([
-                                                Repeater::make('items')
-                                                    ->hiddenLabel()
-                                                    ->relationship()
-                                                    ->schema([
-                                                        static::getItemProductIdField(),
-                                                        static::getItemOriginField(),
-                                                        static::getItemHsCodeField(),
-                                                        static::getItemUnitField(),
-                                                        static::getItemQuantityField(),
-                                                        static::getItemUnitPriceField(),
-                                                        static::getItemNetWeightField(),
-                                                        static::getItemGrossWeightField(),
-                                                        static::getItemFreightChargesField(),
-                                                        static::getItemTotalAmountField(),
-                                                        static::getItemNotesToggle(),
-                                                        static::getItemDescriptionField(),
-                                                    ])
-                                                    ->columns(4)
-                                                    ->defaultItems(0)
-                                                    ->live(true)
-                                                    ->addActionLabel(__('resources/proformaInvoice/strings.form.add_invoice_item'))
-                                                    ->afterStateUpdated(fn (Get $get, Set $set) => static::updateTotalAmount($get, $set))
-                                                    ->afterStateHydrated(fn (Get $get, Set $set) => static::updateTotalAmount($get, $set))
-                                                    ->deleteAction(fn ($action) => $action->after(fn (Get $get, Set $set) => static::updateTotalAmount($get, $set)))
-                                                    ->addAction(fn ($action) => $action->after(fn (Get $get, Set $set) => static::updateTotalAmount($get, $set))),
-                                            ]),
+                                        ...static::itemsInline(),
                                     ])->columnSpan(['lg' => 2]),
 
                                 \Filament\Schemas\Components\Group::make()
@@ -122,6 +95,8 @@ class ProformaInvoiceResource extends Resource
                                                 FormComponents::getAttachmentStatusManager(),
                                             ]),
                                     ])->columnSpan(['lg' => 1]),
+
+                                ...static::itemsFullWidth(),
                             ])->columns(3),
 
                         Tab::make(__('resources/proformaInvoice/strings.form.tab_details'))
@@ -316,9 +291,11 @@ class ProformaInvoiceResource extends Resource
         return TableComponents::emptyState($table
             ->columns([
                 static::showSource(),
+                TableComponents::showItemSummary(),
                 static::showID(),
                 TableComponents::showPurchaseRequests(),
                 TableComponents::showRegisteredOrders(),
+                TableComponents::showRoContract('registeredOrders'),
                 TableComponents::showPurchaseOrders(),
                 static::showInvoiceNo(),
                 static::showSellerCompany(),
@@ -342,6 +319,9 @@ class ProformaInvoiceResource extends Resource
                 static::getCreatorFilter(),
                 static::getUpdaterFilter(),
                 static::getTrashedFilter(),
+                static::getItemProductFilter(),
+                static::getRoContractFilter(),
+                static::getWithoutRegisteredOrderFilter(),
                 static::getInvoiceDateFilter(),
                 static::getHasPurchaseRequestsFilter(),
                 static::getHasPurchaseOrdersFilter(),

@@ -16,10 +16,10 @@ class PurchaseRequestExporter
      */
     public static function write(Builder $query, string $absolutePath): int
     {
-        $labels = PurchaseRequestImporter::columnLabels();
+        $labels = static::columnLabels();
 
         $records = $query
-            ->with(['requester', 'department', 'costCenter', 'status', 'items.product', 'items.status'])
+            ->with(['requester', 'department', 'costCenter', 'registeredOrders', 'status', 'items.product', 'items.status'])
             ->orderBy('id')
             ->lazy();
 
@@ -48,6 +48,15 @@ class PurchaseRequestExporter
     }
 
     /**
+     * @return array<string, string>
+     */
+    public static function columnLabels(): array
+    {
+        return PurchaseRequestImporter::columnLabels()
+            + ['ro_contract' => __('resources/general/strings.relevant_module.table.ro_contract')];
+    }
+
+    /**
      * @param  array<string, string>  $labels
      * @return array<int, string>
      */
@@ -56,6 +65,7 @@ class PurchaseRequestExporter
         $values = array_fill_keys(array_keys($labels), '');
 
         $values['pr_number'] = (string) $record->pr_number;
+        $values['ro_contract'] = $record->registeredOrders->pluck('contract_no')->filter()->unique()->implode(' | ');
         $values['requester_id'] = $record->requester?->email ?? '';
         $values['department_id'] = $record->department?->getLocalizedNameAttribute() ?? '';
         $values['cost_center_id'] = $record->costCenter?->getLocalizedNameAttribute() ?? '';

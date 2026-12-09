@@ -53,7 +53,7 @@ return [
         'purchase_orders_related' => 'bons de commande',
         'proforma_invoices_related' => 'factures pro forma',
         'ro_number' => 'Numéro du bon de commande',
-        'contract_number' => 'N° de Contrat',
+        'contract_number' => 'N° de contrat',
         'status' => 'Statut',
         'seller' => 'Fournisseur (Vendeur)',
         'buyer' => 'Acheteur',
@@ -114,7 +114,7 @@ return [
     ],
     'table' => [
         'official_registration_no' => 'Numéro d\'enregistrement officiel',
-        'contract_number' => 'N° de Contrat',
+        'contract_number' => 'N° de contrat',
         'id' => 'ID',
         'ro_number' => 'Numéro du bon de commande',
         'buyer' => 'Acheteur',

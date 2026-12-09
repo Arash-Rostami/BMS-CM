@@ -31,7 +31,7 @@ return [
         ['title' => 'Négocier le prix et les conditions', 'description' => 'Parvenir à un accord final.'],
         ['title' => 'Demander et examiner un échantillon', 'description' => 'Si nécessaire.'],
         ['title' => 'Obtenir la proforma finale', 'description' => 'Auprès du fournisseur sélectionné.'],
-        ['title' => 'Approuver la proforma et transmettre', 'description' => 'Transférer le dossier à l\'enregistrement de commande.'],
+        ['title' => 'Approuver la proforma et transmettre', 'description' => 'Transférer le dossier pour enregistrer la commande dans le NTSW.'],
     ],
 
     'dos' => [

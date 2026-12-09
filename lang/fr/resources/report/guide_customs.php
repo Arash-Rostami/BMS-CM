@@ -191,7 +191,7 @@ return [
                     "how" => "Pris sur l'expédition liée au dossier. Il peut être recherché et trié.",
                 ],
                 "contract_no" => [
-                    "title" => "N° de Contrat",
+                    "title" => "N° de contrat",
                     "meaning" => "Le numéro de contrat enregistré sur le dossier de douane. Masqué par défaut.",
                     "how" => "Pris sur le dossier de douane. Il peut être recherché, trié et copié.",
                 ],
@@ -293,12 +293,12 @@ return [
                 "sorting" => [
                     "title" => "Tri",
                     "meaning" => "Cliquez sur l'en-tête d'une colonne pour trier.",
-                    "how" => "Le tri est possible sur N° de Douane, N° de Déclaration, Lié aux, N° de Contrat, Vendeur, Produits, Poids, Type de Dédouanement, Statut de Dédouanement, les cinq colonnes de dates et Jours en douane. Qté restante en douane, Statut d'Engagement, Statut Garantie Bancaire et Statut Document ne se trient pas. Le tableau peut aussi être regroupé par Statut de Dédouanement ou par Vendeur avec le contrôle de regroupement au-dessus. Le tri par défaut est Jours en douane, du plus long au plus court, les valeurs inconnues venant en dernier.",
+                    "how" => "Le tri est possible sur N° de Douane, N° de Déclaration, Lié aux, N° de contrat, Vendeur, Produits, Poids, Type de Dédouanement, Statut de Dédouanement, les cinq colonnes de dates et Jours en douane. Qté restante en douane, Statut d'Engagement, Statut Garantie Bancaire et Statut Document ne se trient pas. Le tableau peut aussi être regroupé par Statut de Dédouanement ou par Vendeur avec le contrôle de regroupement au-dessus. Le tri par défaut est Jours en douane, du plus long au plus court, les valeurs inconnues venant en dernier.",
                 ],
                 "search" => [
                     "title" => "Recherche",
                     "meaning" => "Retrouve un dossier en tapant dans la zone de recherche au-dessus du tableau.",
-                    "how" => "Elle cherche dans le N° de Douane, le N° de Déclaration, le N° de Contrat, l'expédition, le Vendeur, les Produits et le statut de dédouanement, parmi les lignes laissées par les filtres. La recherche ne modifie ni les cartes, ni les graphiques, ni l'export CSV.",
+                    "how" => "Elle cherche dans le N° de Douane, le N° de Déclaration, le N° de contrat, l'expédition, le Vendeur, les Produits et le statut de dédouanement, parmi les lignes laissées par les filtres. La recherche ne modifie ni les cartes, ni les graphiques, ni l'export CSV.",
                 ],
                 "export_csv" => [
                     "title" => "Export CSV",

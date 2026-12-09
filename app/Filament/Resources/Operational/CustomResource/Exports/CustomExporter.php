@@ -49,6 +49,7 @@ class CustomExporter
             'contract_no' => __('resources/custom/strings.export.contract_no'),
             'shipment_no' => __('resources/custom/strings.export.shipment_no'),
             'registered_order' => __('resources/custom/strings.export.registered_order'),
+            'ro_contract' => __('resources/general/strings.relevant_module.table.ro_contract'),
             'clearance_type' => __('resources/custom/strings.export.clearance_type'),
             'commitment_balance' => __('resources/custom/strings.export.commitment_balance'),
             'clearance_date' => __('resources/custom/strings.export.clearance_date'),
@@ -83,6 +84,7 @@ class CustomExporter
         $values['contract_no'] = static::plainText($record->contract_no);
         $values['shipment_no'] = (string) ($record->shipment?->shipment_no ?? '');
         $values['registered_order'] = (string) ($record->registeredOrder?->ro_number ?? '');
+        $values['ro_contract'] = (string) ($record->registeredOrder?->contract_no ?? '');
         $values['clearance_type'] = $record->clearance_type
             ? (__('resources/custom/strings.general.clearance_types')[$record->clearance_type] ?? $record->clearance_type)
             : '';

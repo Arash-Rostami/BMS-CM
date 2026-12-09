@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\General\GroupsItems;
 use App\Models\Traits\General\HasCustomAttributes;
 use App\Models\Traits\General\HasReliableCodeGeneration;
 use App\Models\Traits\General\LogsAudit;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class PurchaseRequest extends Model
 {
     use ExclusiveRelationships,
+        GroupsItems,
         HasCustomAttributes,
         HasFactory,
         HasFormattedName,
@@ -62,4 +64,9 @@ class PurchaseRequest extends Model
         'approval_date' => 'datetime',
         'total_estimated_cost' => 'decimal:5',
     ];
+
+    protected function itemLineAmount($line): float
+    {
+        return (float) $line->quantity * (float) $line->estimated_cost;
+    }
 }
