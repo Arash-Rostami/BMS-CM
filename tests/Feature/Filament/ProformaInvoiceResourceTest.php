@@ -1071,6 +1071,7 @@ class ProformaInvoiceResourceTest extends TestCase
         $this->assertCount(32, ProformaInvoiceImporter::getColumns());
         $this->assertCount(11, ProformaInvoiceItemImporter::getColumns());
         $this->assertCount(32, ProformaInvoiceImporter::columnLabels());
+        $this->assertCount(33, ProformaInvoiceExporter::columnLabels());
     }
 
     // Global search contract

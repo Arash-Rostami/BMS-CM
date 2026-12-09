@@ -10,18 +10,50 @@ use App\Models\Status;
 use App\Services\CodeGenerator;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Database\Eloquent\Model;
 
 trait Form
 {
+    public static function getItemsSection(): Section
+    {
+        return Section::make(__('resources/registeredOrder/strings.form.section_line_items'))
+            ->schema([
+                static::itemsView(Repeater::make('items')->relationship()->hiddenLabel(), [
+                    static::getItemProductIdField(),
+                    static::getItemQuantityField(),
+                    static::getItemUnitPriceField(),
+                    static::getItemUnitField(),
+                    static::getItemEntranceFeeField(),
+                    static::getItemShippingCostField(),
+                    static::getItemExtraCostField(),
+                    static::getItemNetWeightField(),
+                    static::getItemGrossWeightField(),
+                    static::getItemLineTotalField(),
+                    static::getItemPackingDetailsField(),
+                    static::getItemNotesToggle(),
+                    static::getItemDescriptionField(),
+                ], 15)
+                    ->defaultItems(0)
+                    ->live()
+                    ->addActionLabel(__('resources/registeredOrder/strings.form.add_item'))
+                    ->afterStateUpdated(fn (Get $get, Set $set) => static::updateTotal($get, $set))
+                    ->afterStateHydrated(fn (Get $get, Set $set) => static::updateTotal($get, $set))
+                    ->deleteAction(fn ($action) => $action->after(fn (Get $get, Set $set) => static::updateTotal($get, $set)))
+                    ->addAction(fn ($action) => $action->after(fn (Get $get, Set $set) => static::updateTotal($get, $set)))
+                    ->mutateRelationshipDataBeforeFillUsing(fn (array $data): array => $data),
+            ]);
+    }
+
     use ItemCalculation,
         TotalCalculation,
         UpdatesFromProformaInvoice,
@@ -157,6 +189,7 @@ trait Form
     public static function getItemDescriptionField(): Textarea
     {
         return Textarea::make('description')
+            ->label(__('resources/registeredOrder/strings.form.item_description'))
             ->hiddenLabel()
             ->maxLength(65535)
             ->live()
@@ -258,7 +291,7 @@ trait Form
             ->label(__('resources/registeredOrder/strings.form.purchase_orders'))
             ->relationship(
                 name: 'purchaseOrders',
-                modifyQueryUsing: fn ($query) => $query->whereHas('status', fn ($statusQuery) => $statusQuery->whereIn('english_name', ['Approved']))->latest())
+                modifyQueryUsing: fn ($query) => $query->whereHas('status', fn ($statusQuery) => $statusQuery->whereIn('english_name', RegisteredOrder::LINKABLE_STATUSES['purchaseOrders']))->latest())
             ->getOptionLabelFromRecordUsing(fn (Model $record) => $record->formatted_name)
             ->columnSpanFull()
             ->multiple()
@@ -282,7 +315,7 @@ trait Form
             ->label(__('resources/registeredOrder/strings.form.purchase_requests'))
             ->relationship(
                 name: 'purchaseRequests',
-                modifyQueryUsing: fn ($query) => $query->whereHas('status', fn ($statusQuery) => $statusQuery->whereIn('english_name', ['Authorized', 'Conditional']))->latest())
+                modifyQueryUsing: fn ($query) => $query->whereHas('status', fn ($statusQuery) => $statusQuery->whereIn('english_name', RegisteredOrder::LINKABLE_STATUSES['purchaseRequests']))->latest())
             ->getOptionLabelFromRecordUsing(fn (Model $record) => $record->formatted_name)
             ->columnSpanFull()
             ->multiple()

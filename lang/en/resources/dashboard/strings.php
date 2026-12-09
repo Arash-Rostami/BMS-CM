@@ -4,7 +4,7 @@ return [
     'navigation_group' => [
         'base' => '【#】 Master Data',
         'operational_first' => '【1】 PR Mangs.',
-        'operational_second' => '【2】 RO Mangs.',
+        'operational_second' => '【2】 Registered Orders',
         'operational_third' => '【3】 Fin. Mangs',
         'operational_fourth' => '【4】 Logs Mangs',
         'alerts' => '【!】 Logs & Alerts',

@@ -3,9 +3,11 @@
 namespace App\Filament\Resources\Operational\BankProfileResource\Traits;
 
 use App\Filament\Resources\General\FilterComponents;
+use App\Filament\Resources\General\TableComponents;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 trait Filters
@@ -79,6 +81,24 @@ trait Filters
             ->relationship('status', app()->getLocale() === 'fa' ? 'name' : 'english_name')
             ->searchable()
             ->preload();
+    }
+
+    public static function getItemProductFilter(): SelectFilter
+    {
+        return FilterComponents::itemProductFilter(apply: fn (Builder $query, array $ids): Builder => TableComponents::targetedBankProfileLines(
+            $query,
+            FilterComponents::productLines($ids)
+        ));
+    }
+
+    public static function getRoContractFilter(): SelectFilter
+    {
+        return FilterComponents::roContractFilter('registeredOrder');
+    }
+
+    public static function getWithoutRegisteredOrderFilter(): Filter
+    {
+        return FilterComponents::withoutRegisteredOrderFilter('registeredOrder');
     }
 
     public static function getTrashedFilter(): TrashedFilter

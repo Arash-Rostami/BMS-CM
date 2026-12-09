@@ -14,7 +14,7 @@ use App\Models\PurchaseRequest;
 use App\Models\Shipment;
 use App\Models\Status;
 use App\Models\Target;
-use App\Services\SearchService;
+use App\Services\Search\Support\SearchLabels;
 use App\Services\WorkspaceSearchService;
 use DateTime;
 use Filament\Infolists\Components\TextEntry;
@@ -92,7 +92,7 @@ class AdaptiveDateTest extends TestCase
             $this->assertContains($expected, PaymentResource::getGlobalSearchResultDetails($payment), "{$calendar}: global search detail");
             $this->assertStringContainsString($expected, view('filament.calendar.preview', ['preview' => ['count' => 1, 'items' => $items]])->render(), "{$calendar}: rule preview");
 
-            foreach ([[SearchService::class, 'd'], [WorkspaceSearchService::class, 'compose']] as [$class, $method]) {
+            foreach ([[SearchLabels::class, 'd'], [WorkspaceSearchService::class, 'compose']] as [$class, $method]) {
                 $reflection = new ReflectionMethod($class, $method);
                 $reflection->setAccessible(true);
                 $result = $reflection->isStatic()

@@ -191,7 +191,7 @@ return [
                     "how" => "Taken from the shipment linked to the file. It can be searched and sorted.",
                 ],
                 "contract_no" => [
-                    "title" => "Contract No.",
+                    "title" => "Contract no.",
                     "meaning" => "The contract number saved on the customs file. Hidden by default.",
                     "how" => "Taken from the customs file. It can be searched, sorted and copied.",
                 ],
@@ -293,12 +293,12 @@ return [
                 "sorting" => [
                     "title" => "Sorting",
                     "meaning" => "Click a column heading to sort by it.",
-                    "how" => "Sorting is available on Customs No., Declaration No., Related to, Contract No., Seller, Products, Weight, Clearance Type, Clearance Status, the five date columns and Days in customs. Remaining Qty in customs, Commitment Status, Bank Guarantee Status and Doc Status cannot be sorted. The table can also be grouped by Clearance Status or by Seller from the grouping control above it. The default sort is Days in customs, longest first, and files with an unknown value go to the end.",
+                    "how" => "Sorting is available on Customs No., Declaration No., Related to, Contract no., Seller, Products, Weight, Clearance Type, Clearance Status, the five date columns and Days in customs. Remaining Qty in customs, Commitment Status, Bank Guarantee Status and Doc Status cannot be sorted. The table can also be grouped by Clearance Status or by Seller from the grouping control above it. The default sort is Days in customs, longest first, and files with an unknown value go to the end.",
                 ],
                 "search" => [
                     "title" => "Search",
                     "meaning" => "Finds files by typing in the search box above the table.",
-                    "how" => "It searches Customs No., Declaration No., Contract No., the shipment, the Seller, the Products and the Clearance Status, inside the rows left by the filters. Searching does not change the cards, charts or CSV export.",
+                    "how" => "It searches Customs No., Declaration No., Contract no., the shipment, the Seller, the Products and the Clearance Status, inside the rows left by the filters. Searching does not change the cards, charts or CSV export.",
                 ],
                 "export_csv" => [
                     "title" => "CSV export",

@@ -59,6 +59,7 @@ trait Table
     public static function showCostCenter(): TextColumn
     {
         return TextColumn::make('costCenter.localized_name')
+            ->placeholder(__('resources/general/strings.empty.not_assigned'))
             ->label(__('resources/purchaseRequest/strings.form.cost_center'))
             ->tooltip(fn ($record) => $record?->requester->name)
             ->sortable(query: static::sortByRelatedDepartmentName('cost_center_id'))
@@ -89,6 +90,7 @@ trait Table
     public static function showDepartment(): TextColumn
     {
         return TextColumn::make('department.localized_name')
+            ->placeholder(__('resources/general/strings.empty.not_assigned'))
             ->label(__('resources/purchaseRequest/strings.table.department'))
             ->tooltip(fn ($record) => $record?->requester->name)
             ->sortable(query: static::sortByRelatedDepartmentName('department_id'))
@@ -114,7 +116,7 @@ trait Table
             ->sortable()
             ->badge()
             ->copyable()
-            ->toggleable()
+            ->toggleable(isToggledHiddenByDefault: true)
             ->searchable(query: fn (Builder $query, string $search): Builder => PurchaseRequestResource::orWhereExtraAttributesMatch(
                 $query->where('pr_number', 'like', "%{$search}%"),
                 $search
@@ -139,6 +141,7 @@ trait Table
     public static function showRequester(): TextColumn
     {
         return TextColumn::make('requester.name')
+            ->placeholder(__('resources/general/strings.empty.not_assigned'))
             ->label(__('resources/purchaseRequest/strings.table.requester'))
             ->sortable()
             ->toggleable(isToggledHiddenByDefault: true)
@@ -165,6 +168,7 @@ trait Table
     public static function showRequiredByDate(): TextColumn
     {
         return TextColumn::make('required_by_date')
+            ->placeholder(__('resources/general/strings.empty.not_scheduled'))
             ->label(__('resources/purchaseRequest/strings.table.required_by_date'))
             ->formatStateUsing(fn (?string $state, $record) => match (static::requiredByDateUrgency($record)) {
                 'overdue' => __('resources/purchaseRequest/strings.table.overdue'),
@@ -200,6 +204,7 @@ trait Table
     public static function showTotalCost(): TextColumn
     {
         return TextColumn::make('total_estimated_cost')
+            ->placeholder(__('resources/general/strings.empty.not_entered'))
             ->label(__('resources/purchaseRequest/strings.table.total_estimated_cost'))
             ->sortable()
             ->formatStateUsing(fn (?float $state) => $state === null
@@ -249,7 +254,7 @@ trait Table
             ->label(__('resources/general/strings.relevant_module.table.related_to'))
             ->badge()
             ->getStateUsing(fn ($record) => Source::getAllFromRecord($record))
-            ->formatStateUsing(fn (Source $state): ?string => $state->getLabel())
+            ->formatStateUsing(fn (?Source $state): ?string => $state?->getLabel())
             ->tooltip(fn (Source $state): ?string => $state->getTooltip())
             ->iconPosition(IconPosition::Before)
             ->icon(fn (Source $state): ?string => $state->getIcon())

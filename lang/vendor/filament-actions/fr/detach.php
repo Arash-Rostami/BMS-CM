@@ -4,16 +4,16 @@ return [
 
     'single' => [
 
-        'label' => 'Détacher',
+        'label' => 'Délier',
 
         'modal' => [
 
-            'heading' => 'Détacher :label',
+            'heading' => 'Délier :label',
 
             'actions' => [
 
                 'detach' => [
-                    'label' => 'Détacher',
+                    'label' => 'Délier',
                 ],
 
             ],
@@ -23,7 +23,7 @@ return [
         'notifications' => [
 
             'detached' => [
-                'title' => 'Détaché(e)',
+                'title' => 'Lien supprimé',
             ],
 
         ],
@@ -32,16 +32,16 @@ return [
 
     'multiple' => [
 
-        'label' => 'Détacher la sélection',
+        'label' => 'Délier la sélection',
 
         'modal' => [
 
-            'heading' => 'Détacher la sélection de :label',
+            'heading' => 'Délier la sélection de :label',
 
             'actions' => [
 
                 'detach' => [
-                    'label' => 'Détacher la sélection',
+                    'label' => 'Délier la sélection',
                 ],
 
             ],
@@ -51,7 +51,7 @@ return [
         'notifications' => [
 
             'detached' => [
-                'title' => 'Détaché(e)s',
+                'title' => 'Liens supprimés',
             ],
 
         ],

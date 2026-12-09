@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('correspondences', function (Blueprint $table) {
             $table->id();
-            $table->morphs('correspondable');
+            $table->nullableMorphs('correspondable');
             $table->foreignId('parent_id')->nullable()->constrained('correspondences')->nullOnDelete();
             $table->string('subject')->comment('Brief title or subject of the correspondence');
             $table->text('body')->comment('Main content/message body');

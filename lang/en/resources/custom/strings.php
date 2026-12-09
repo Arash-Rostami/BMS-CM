@@ -35,7 +35,7 @@ return [
         'id' => 'ID',
         'custom_no' => 'Custom No.',
         'declaration_no' => 'Declaration No.',
-        'contract_no' => 'Contract No.',
+        'contract_no' => 'Contract no.',
         'shipment_no' => 'Shipment No.',
         'registered_order' => 'Registered Order',
         'clearance_type' => 'Clearance Type',
@@ -68,7 +68,7 @@ return [
         'custom_no' => 'Customs No.',
         'registered_order' => 'Registered Order',
         'shipment' => 'Shipment',
-        'contract_no' => 'Contract No.',
+        'contract_no' => 'Contract no.',
         'declaration_no' => 'Declaration No. (Kotazh)',
         'clearance_type' => 'Clearance Type',
 
@@ -112,7 +112,7 @@ return [
         'days' => 'days',
     ],
     'filters' => [
-        'contract_no' => 'Contract No.',
+        'contract_no' => 'Contract no.',
         'registered_order' => 'Registered Order',
         'clearance_status' => 'Clearance Status',
         'bank_guarantee_status' => 'Bank Guarantee Status',

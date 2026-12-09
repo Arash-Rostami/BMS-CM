@@ -2,6 +2,7 @@
 
 namespace App\Models\Traits\Payment;
 
+use App\Models\BankProfile;
 use App\Models\PurchaseOrder;
 use App\Models\RegisteredOrder;
 
@@ -22,5 +23,17 @@ trait HasTargetableDisplay
         };
 
         return (string) $name;
+    }
+
+    public function getTargetableContracts(): array
+    {
+        $target = $this->targetable;
+
+        return match (true) {
+            $target instanceof RegisteredOrder => [$target->contract_no],
+            $target instanceof PurchaseOrder => $target->registeredOrders->pluck('contract_no')->all(),
+            $target instanceof BankProfile => [$target->registeredOrder?->contract_no],
+            default => [],
+        };
     }
 }

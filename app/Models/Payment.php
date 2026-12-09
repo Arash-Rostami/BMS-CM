@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\General\GroupsItems;
 use App\Models\Traits\General\HasCustomAttributes;
 use App\Models\Traits\General\HasReliableCodeGeneration;
 use App\Models\Traits\General\LogsAudit;
@@ -15,10 +16,12 @@ use App\Models\Traits\Payment\Relationships as ExclusiveRelationship;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 
 class Payment extends Model
 {
     use ExclusiveRelationship,
+        GroupsItems,
         HasComputedAttributes,
         HasCustomAttributes,
         HasFactory,
@@ -89,4 +92,21 @@ class Payment extends Model
         'exchange_rate' => 'decimal:5',
         'bank_charges' => 'decimal:5',
     ];
+
+    public function summaryItems(): Collection
+    {
+        $this->loadMissing('targetable');
+        $target = $this->targetable;
+
+        return match (true) {
+            $target instanceof RegisteredOrder, $target instanceof PurchaseOrder => $target->loadMissing('items.product')->items,
+            $target instanceof BankProfile => $target->summaryItems(),
+            default => collect(),
+        };
+    }
+
+    protected function itemLineAmount($line): float
+    {
+        return $this->sourceLineAmount($line);
+    }
 }

@@ -115,8 +115,8 @@ trait Infolist
         return TextEntry::make('status')
             ->label(__('resources/target/strings.infolist.status'))
             ->badge()
-            ->formatStateUsing(fn (string $state): string => TargetStatus::tryFrom($state)?->getLabel() ?? $state)
-            ->color(fn (string $state): string => TargetStatus::tryFrom($state)?->getColor() ?? 'gray')
+            ->formatStateUsing(fn (?string $state): string => TargetStatus::tryFrom((string) $state)?->getLabel() ?? (string) $state)
+            ->color(fn (?string $state): string => TargetStatus::tryFrom((string) $state)?->getColor() ?? 'gray')
             ->placeholder('-');
     }
 

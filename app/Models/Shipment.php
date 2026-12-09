@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Contracts\HasDocumentChecklist;
+use App\Models\Traits\General\GroupsItems;
 use App\Models\Traits\General\HasCustomAttributes;
 use App\Models\Traits\General\HasReliableCodeGeneration;
 use App\Models\Traits\General\LogsAudit;
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Shipment extends Model implements HasDocumentChecklist
 {
     use ExclusiveRelationships,
+        GroupsItems,
         HasCustomAttributes,
         HasFactory,
         HasFormattedName,
@@ -104,6 +106,11 @@ class Shipment extends Model implements HasDocumentChecklist
         'grand_total' => 'decimal:5',
         'docs' => 'array',
     ];
+
+    protected function itemLineAmount($line): float
+    {
+        return (float) $line->total_amount;
+    }
 
     public static function statusHistoryColumns(): array
     {

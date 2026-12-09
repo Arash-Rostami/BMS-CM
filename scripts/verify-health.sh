@@ -75,5 +75,7 @@ CSS=$(ls public/build/assets/app-*.css 2>/dev/null | head -1 | xargs -r basename
 echo "errors in laravel.log (last 200 lines): $(tail -n 200 storage/logs/laravel.log 2>/dev/null | grep -c '\.ERROR')"
 
 echo "== RESOURCES =="
-echo "memory: $(( $(cat /sys/fs/cgroup/memory.current) / 1048576 )) MB of $(( $(cat /sys/fs/cgroup/memory.max) / 1048576 )) MB"
-echo "load average: $(awk '{print $1, $2, $3}' /proc/loadavg)  cpu.max: $(cat /sys/fs/cgroup/cpu.max)"
+echo "load average: $(awk '{print $1, $2, $3}' /proc/loadavg)"
+
+echo "== ARTISAN ABOUT =="
+as 'php artisan about'

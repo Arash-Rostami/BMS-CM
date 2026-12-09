@@ -71,4 +71,5 @@ return [
         'generic_title' => "Une erreur s'est produite",
         'generic_body' => "Une erreur inattendue s'est produite lors du traitement de votre demande. Veuillez réessayer, et contacter le support si le problème persiste.",
     ],
+    'sso_denied' => "Vous n’avez pas de compte dans ce système. Pour obtenir un accès, demandez à votre administrateur d’enregistrer votre adresse e-mail.",
 ];

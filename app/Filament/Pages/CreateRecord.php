@@ -17,6 +17,7 @@ class CreateRecord extends BaseCreateRecord
     use HandlesSaveExceptions;
 
     #[On('calendar-toggled')]
+    #[On('items-view-toggled')]
     public function calendarToggled(): void
     {
         $this->redirect(request()->header('Referer'));

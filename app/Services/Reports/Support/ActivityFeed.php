@@ -30,12 +30,12 @@ class ActivityFeed
             ->whereIn('subject_type', $types)
             ->where('created_at', '>=', $since)
             ->when($filters->causerId, fn (QueryBuilder $query, int $id) => $query->where('causer_id', $id))
-            ->selectRaw("'a' as kind, id, created_at as at, causer_id as actor_id, subject_type, subject_id");
+            ->selectRaw("'a' as kind, id, created_at as at, causer_id as actor_id, subject_type collate utf8mb4_unicode_ci as subject_type, subject_id");
         $history = DB::table('status_histories')
             ->whereIn('statusable_type', $types)
             ->where('created_at', '>=', $since)
             ->when($filters->causerId, fn (QueryBuilder $query, int $id) => $query->where('user_id', $id))
-            ->selectRaw("'s' as kind, id, created_at as at, user_id as actor_id, statusable_type as subject_type, statusable_id as subject_id");
+            ->selectRaw("'s' as kind, id, created_at as at, user_id as actor_id, statusable_type collate utf8mb4_unicode_ci as subject_type, statusable_id as subject_id");
 
         return DB::query()->fromSub($audit->unionAll($history), 'feed')->orderByDesc('at')->orderByDesc('kind')->orderByDesc('id');
     }

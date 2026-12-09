@@ -17,3 +17,4 @@
 - Picking a Proforma Invoice to pre-fill the Commercial Invoice no longer leaves the Incoterms field with an invalid, unmatched value.
 - Importing a file that's missing a required value (like which Registered Order or Carrier it belongs to) now shows a clear message instead of a technical error.
 - The "View Record" button in notifications about a shipment now opens the record's page — it previously led to a page-not-found.
+- A new "RO Contract" column shows the contract number of the registered order this shipment belongs to — "Not related to any contract" when there is none. Exported files carry the same column.

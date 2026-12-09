@@ -46,6 +46,7 @@ class ShipmentExporter
             'id' => __('resources/shipment/strings.export.id'),
             'shipment_no' => __('resources/shipment/strings.export.shipment_no'),
             'registered_order' => __('resources/shipment/strings.export.registered_order'),
+            'ro_contract' => __('resources/general/strings.relevant_module.table.ro_contract'),
             'contract_no' => __('resources/shipment/strings.export.contract_no'),
             'part' => __('resources/shipment/strings.export.part'),
             'carrier' => __('resources/shipment/strings.export.carrier'),
@@ -91,6 +92,7 @@ class ShipmentExporter
         $values['id'] = (string) $record->id;
         $values['shipment_no'] = (string) $record->shipment_no;
         $values['registered_order'] = (string) ($record->registeredOrder?->ro_number ?? '');
+        $values['ro_contract'] = (string) ($record->registeredOrder?->contract_no ?? '');
         $values['contract_no'] = static::plainText($record->contract_no);
         $values['part'] = static::plainText($record->part);
         $values['carrier'] = $record->carrier?->getLocalizedNameAttribute() ?? '';

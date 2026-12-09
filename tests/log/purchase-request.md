@@ -41,3 +41,4 @@
 - Fixed a rare issue where two people creating a request at the exact same moment could occasionally get the same request number, causing one save to fail. Numbers are now generated safely even when this happens — no more errors from this.
 - A new topbar toggle lets you switch whether clicking a row in the list opens the record (as before) or jumps straight to editing it.
 - The "View Record" button in notifications about a purchase request now opens the record's page — it previously led to a page-not-found.
+- A new "RO Contract" column shows the contract number(s) of the registered order(s) this request is linked to — records with none show "Not related to any contract". Exported files carry the same column.

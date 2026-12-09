@@ -145,8 +145,8 @@ trait Infolist
         return TextEntry::make('in_stock')
             ->label(__('resources/product/strings.form.in_stock'))
             ->badge()
-            ->formatStateUsing(fn (bool $state): string => InStockStatus::tryFrom((int) $state)?->getLabel() ?? (string) $state)
-            ->color(fn (bool $state): string => InStockStatus::tryFrom((int) $state)?->getColor() ?? 'gray')
+            ->formatStateUsing(fn (?bool $state): string => InStockStatus::tryFrom((int) $state)?->getLabel() ?? (string) $state)
+            ->color(fn (?bool $state): string => InStockStatus::tryFrom((int) $state)?->getColor() ?? 'gray')
             ->placeholder('-');
     }
 
@@ -155,8 +155,8 @@ trait Infolist
         return TextEntry::make('is_active')
             ->label(__('resources/product/strings.form.is_active'))
             ->badge()
-            ->formatStateUsing(fn (bool $state): string => IsActiveStatus::tryFrom((int) $state)?->getLabel() ?? (string) $state)
-            ->color(fn (bool $state): string => IsActiveStatus::tryFrom((int) $state)?->getColor() ?? 'gray')
+            ->formatStateUsing(fn (?bool $state): string => IsActiveStatus::tryFrom((int) $state)?->getLabel() ?? (string) $state)
+            ->color(fn (?bool $state): string => IsActiveStatus::tryFrom((int) $state)?->getColor() ?? 'gray')
             ->placeholder('-');
     }
 

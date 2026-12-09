@@ -88,7 +88,7 @@ return [
             'validity_date' => 'تاریخ انقضای اعتبار',
         ],
         'registered_orders' => [
-            'order_date' => 'تاریخ ثبت سفارش',
+            'order_date' => 'تاریخ سفارش',
             'validity_date' => 'تاریخ انقضای اعتبار',
             'expected_delivery_date' => 'تاریخ تحویل پیش‌بینی‌شده',
             'insurance_date' => 'تاریخ سررسید بیمه',
@@ -102,7 +102,7 @@ return [
             'commitment_payment_date' => 'تاریخ تعهد پرداخت',
         ],
         'purchase_orders' => [
-            'order_date' => 'تاریخ ثبت سفارش',
+            'order_date' => 'تاریخ سفارش',
             'validity_date' => 'تاریخ انقضای اعتبار',
             'expected_delivery_date' => 'تاریخ تحویل پیش‌بینی‌شده',
         ],

@@ -4,6 +4,12 @@ return [
     'welcome' => 'Bienvenue',
     'yes' => 'Oui',
     'no' => 'Non',
+    'empty_value' => 'Non renseigné',
+    'formatted_name' => [
+        'unknown_buyer' => 'Acheteur inconnu',
+        'unknown_seller' => 'Vendeur inconnu',
+        'unknown_department' => 'Service inconnu',
+    ],
     'options' => [
         'correspondence_recipient' => [
             'type' => ['to' => 'Destinataire', 'cc' => 'Copie'],
@@ -21,8 +27,8 @@ return [
         'create' => 'Créer',
         'add_record' => '˙⋆✮ Créer Nouveau',
         'add_record_tooltip' => 'Ajouter un nouvel enregistrement lié',
-        'attach_record' => '˙⋆✮ Rattacher Existant',
-        'attach_record_tooltip' => 'Rattacher un enregistrement lié existant',
+        'attach_record' => '˙⋆✮ Lier un enregistrement existant',
+        'attach_record_tooltip' => 'Lier un enregistrement existant',
         'view' => 'Voir',
         'edit' => 'Mettre à jour',
         'delete' => 'Supprimer',
@@ -46,6 +52,21 @@ return [
             'notification' => 'Les éléments sélectionnés ont été désactivés avec succès.',
         ],
     ],
+    'empty' => [
+        'not_scheduled' => 'Non planifié',
+        'not_issued' => 'Pas encore émis',
+        'not_assigned' => 'Non attribué',
+        'not_entered' => 'Non saisi',
+        'not_linked' => 'Non lié',
+        'no_target' => 'Aucun lien avec un produit ou une catégorie',
+    ],
+    'filters' => [
+        'product' => 'Produit',
+        'product_prompt' => 'Saisissez le nom ou le code du produit',
+        'contract_prompt' => 'Saisissez un numéro de contrat',
+        'contract' => 'N° de contrat de la commande enregistrée',
+        'without_ro' => 'Sans commande enregistrée',
+    ],
     'usage_guard' => [
         'blocked' => 'Cet enregistrement est encore référencé par :count autre(s) enregistrement(s) et ne peut pas être supprimé ou désactivé.',
         'in_use_count' => 'En cours d\'utilisation (enregistrements)',
@@ -68,6 +89,10 @@ return [
             'purchase_orders' => "Commandes d'achat liées",
             'proforma_invoices' => 'Factures proforma liées',
             'registered_orders' => 'Commandes enregistrées liées',
+            'ro_contract' => 'N° de contrat de la commande enregistrée',
+            'not_related_to_contract' => 'Aucun contrat lié',
+            'items' => 'Articles',
+            'no_items' => 'Aucun article',
         ],
     ],
     'attachments' => [

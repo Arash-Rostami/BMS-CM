@@ -141,6 +141,7 @@ class CustomResource extends Resource
     {
         return parent::getEloquentQuery()
             ->with(static::eagerRelations())
+            ->with('shipment.items.product')
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);
@@ -275,9 +276,11 @@ class CustomResource extends Resource
         return TableComponents::emptyState($table
             ->columns([
                 static::showShipment(),
+                TableComponents::showItemSummary('shipment.items', ownNames: true),
                 static::showCustomNo(),
                 static::showDeclarationNo(),
                 static::showContractNo(),
+                TableComponents::showRoContract('registeredOrder'),
                 static::showClearanceType(),
                 static::showExposureFlag(),
                 static::showClearanceStatus(),
@@ -302,6 +305,9 @@ class CustomResource extends Resource
                 static::getClearanceTypeFilter(),
                 static::getCreationDateFilter(),
                 static::getTrashedFilter(),
+                static::getItemProductFilter(),
+                static::getRoContractFilter(),
+                static::getWithoutRegisteredOrderFilter(),
             ])
             ->filtersFormColumns(3)
             ->recordActions([

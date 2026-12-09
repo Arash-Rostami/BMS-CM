@@ -155,7 +155,7 @@ trait Table
             ->badge()
             ->sortable()
             ->searchable()
-            ->formatStateUsing(fn (string $state): string => Priority::tryFrom($state)?->getLabel() ?? $state)
+            ->formatStateUsing(fn (?string $state): string => Priority::tryFrom((string) $state)?->getLabel() ?? (string) $state)
             ->icon(fn (string $state): ?string => Priority::tryFrom($state)?->getIcon())
             ->color(fn (string $state): string => Priority::tryFrom($state)?->getColor() ?? 'gray')
             ->toggleable();
@@ -164,6 +164,7 @@ trait Table
     public static function showRecipients(): TextColumn
     {
         return TextColumn::make('recipients.name')
+            ->placeholder(__('resources/general/strings.empty.not_assigned'))
             ->label(__('resources/correspondence/strings.table.recipients'))
             ->badge()
             ->separator(',')
@@ -228,7 +229,7 @@ trait Table
             ->badge()
             ->sortable()
             ->searchable()
-            ->formatStateUsing(fn (string $state): string => Type::tryFrom($state)?->getLabel() ?? $state)
+            ->formatStateUsing(fn (?string $state): string => Type::tryFrom((string) $state)?->getLabel() ?? (string) $state)
             ->icon(fn (string $state): ?string => Type::tryFrom($state)?->getIcon())
             ->color(fn (string $state): string => Type::tryFrom($state)?->getColor() ?? 'gray');
     }

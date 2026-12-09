@@ -1005,7 +1005,7 @@ class PurchaseOrderResourceTest extends TestCase
         // edit can't silently drop/add columns on either side without this test failing loudly.
         $this->assertCount(22, PurchaseOrderImporter::getColumns());
         $this->assertCount(22, PurchaseOrderImporter::columnLabels());
-        $this->assertCount(30, PurchaseOrderExporter::columnLabels());
+        $this->assertCount(31, PurchaseOrderExporter::columnLabels());
     }
 
     public function test_infolist_status_history_tab_renders_and_badge_matches_history_count(): void

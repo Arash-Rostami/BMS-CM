@@ -179,7 +179,7 @@ trait Form
         return PhoneInput::make('phone')
             ->label(__('resources/user/strings.form.phone'))
             ->unique(ignoreRecord: true, modifyRuleUsing: fn ($rule) => $rule->withoutTrashed())
-            ->ipLookup(fn () => rescue(fn () => Http::get('http://ip-api.com/json/')->json('country'), null, report: false))
+            ->ipLookup(fn () => rescue(fn () => Http::timeout(5)->connectTimeout(2)->get('http://ip-api.com/json/')->json('country'), null, report: false))
             ->defaultCountry('IR')
             ->showFlags(true)
             ->autoPlaceholder('polite')

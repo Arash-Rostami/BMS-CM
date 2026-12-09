@@ -85,6 +85,21 @@ trait Filters
             ->preload();
     }
 
+    public static function getItemProductFilter(): SelectFilter
+    {
+        return FilterComponents::itemProductFilter('items');
+    }
+
+    public static function getRoContractFilter(): SelectFilter
+    {
+        return FilterComponents::roContractFilter('registeredOrders');
+    }
+
+    public static function getWithoutRegisteredOrderFilter(): Filter
+    {
+        return FilterComponents::withoutRegisteredOrderFilter('registeredOrders');
+    }
+
     public static function getTrashedFilter(): TrashedFilter
     {
         return TrashedFilter::make();

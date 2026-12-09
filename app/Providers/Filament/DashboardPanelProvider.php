@@ -10,22 +10,22 @@ use App\Filament\Pages\Reports\Customs\CustomsStageChart;
 use App\Filament\Pages\Reports\Executive\ExecutiveAttentionWidget;
 use App\Filament\Pages\Reports\Executive\ExecutiveEtaValueChart;
 use App\Filament\Pages\Reports\Executive\ExecutiveValueByCategoryChart;
+use App\Filament\Pages\Reports\FxCommitments\FxCommitmentsAttentionWidget;
+use App\Filament\Pages\Reports\FxCommitments\FxCommitmentsByBankChart;
+use App\Filament\Pages\Reports\FxCommitments\FxCommitmentsByMonthChart;
 use App\Filament\Pages\Reports\FxSupply\FxSupplyAttentionWidget;
 use App\Filament\Pages\Reports\FxSupply\FxSupplyByBankChart;
 use App\Filament\Pages\Reports\FxSupply\FxSupplyFunnelChart;
 use App\Filament\Pages\Reports\InTransit\InTransitAttentionWidget;
 use App\Filament\Pages\Reports\InTransit\InTransitEtaChart;
 use App\Filament\Pages\Reports\InTransit\InTransitStageChart;
-use App\Filament\Pages\Reports\Requester\RequesterAttentionWidget;
-use App\Filament\Pages\Reports\Requester\RequesterLateByStageChart;
-use App\Filament\Pages\Reports\Requester\RequesterStageChart;
-use App\Filament\Pages\Reports\FxCommitments\FxCommitmentsAttentionWidget;
-use App\Filament\Pages\Reports\FxCommitments\FxCommitmentsByBankChart;
-use App\Filament\Pages\Reports\FxCommitments\FxCommitmentsByMonthChart;
 use App\Filament\Pages\Reports\Operations\OperationsActivityWidget;
 use App\Filament\Pages\Reports\Operations\OperationsAttentionWidget;
 use App\Filament\Pages\Reports\Operations\OperationsIdleByStageChart;
 use App\Filament\Pages\Reports\Operations\OperationsStageChart;
+use App\Filament\Pages\Reports\Requester\RequesterAttentionWidget;
+use App\Filament\Pages\Reports\Requester\RequesterLateByStageChart;
+use App\Filament\Pages\Reports\Requester\RequesterStageChart;
 use App\Filament\Resources\Master\UserResource\Enums\UserRole;
 use App\Filament\Widgets\AccountWidget;
 use App\Filament\Widgets\CalendarDayWidget;
@@ -178,6 +178,7 @@ class DashboardPanelProvider extends PanelProvider
             ->databaseNotificationsPolling('30s')
             ->maxContentWidth(Width::Full)
             ->spa()
+            ->spaUrlExceptions(fn (): array => [route('filament.dashboard.pages.landing-page')])
             ->globalSearch(true, position: GlobalSearchPosition::Topbar)
             ->globalSearchFieldSuffix(fn (): ?string => match (Platform::detect()) {
                 Platform::Windows, Platform::Linux => 'Ctrl+K',

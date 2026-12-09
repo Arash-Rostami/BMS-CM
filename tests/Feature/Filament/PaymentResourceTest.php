@@ -1231,7 +1231,7 @@ class PaymentResourceTest extends TestCase
         // Pinned counts — a silent column drop during a future refactor must fail this test, not slip through unnoticed.
         $this->assertCount(21, PaymentImporter::getColumns());
         $this->assertCount(21, PaymentImporter::columnLabels());
-        $this->assertCount(32, PaymentExporter::columnLabels());
+        $this->assertCount(33, PaymentExporter::columnLabels());
     }
 
     public function test_filled_example_file_imports_cleanly_end_to_end(): void

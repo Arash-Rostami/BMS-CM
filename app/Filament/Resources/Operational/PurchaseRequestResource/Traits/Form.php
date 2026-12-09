@@ -6,11 +6,13 @@ use App\Models\Status;
 use App\Models\User;
 use App\Services\CodeGenerator;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Database\Eloquent\Builder;
@@ -70,6 +72,34 @@ trait Form
 
     }
 
+    public static function getItemsSection(): Section
+    {
+        return Section::make(__('resources/purchaseRequest/strings.form.items'))
+            ->heading(__('resources/purchaseRequest/strings.form.purchase_items'))
+            ->schema([
+                static::itemsView(Repeater::make('items')->hiddenLabel()->relationship(), [
+                    static::getItemProductIdField(),
+                    static::getItemStatusIdField(),
+                    static::getItemQuantityField(),
+                    static::getItemUnitField(),
+                    static::getItemEstimatedCostField(),
+                    static::getItemNotesToggle(),
+                    static::getItemNotesField(),
+                ], 3, boxed: true)
+                    ->live(true)
+                    ->defaultItems(0)
+                    ->minItems(1)
+                    ->validationMessages([
+                        'min' => __('resources/purchaseRequest/strings.form.validation_items_min'),
+                    ])
+                    ->afterStateUpdated(fn (Get $get, Set $set) => self::updateTotalCost($get, $set))
+                    ->afterStateHydrated(fn (Get $get, Set $set) => static::updateTotalCost($get, $set))
+                    ->deleteAction(fn ($action) => $action->after(fn (Get $get, Set $set) => self::updateTotalCost($get, $set)))
+                    ->addActionLabel(__('resources/purchaseRequest/strings.form.add_purchase_item'))
+                    ->label(false),
+            ]);
+    }
+
     public static function getItemEstimatedCostField(): TextInput
     {
         return TextInput::make('estimated_cost')
@@ -94,6 +124,7 @@ trait Form
     public static function getItemNotesField(): Textarea
     {
         return Textarea::make('notes')
+            ->label(__('resources/purchaseRequest/strings.form.item_notes'))
             ->hiddenLabel()
             ->maxLength(500)
             ->live()

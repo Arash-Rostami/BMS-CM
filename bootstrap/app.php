@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->append(DatabaseConnectionMiddleware::class);
+        $middleware->encryptCookies(except: ['table_stacking']);
+        $middleware->validateCsrfTokens(except: ['sso/receive']);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

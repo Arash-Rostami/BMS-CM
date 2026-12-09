@@ -69,6 +69,7 @@ trait Table
     public static function showBank(): TextColumn
     {
         return TextColumn::make('bank.name')
+            ->placeholder(__('resources/general/strings.empty.not_assigned'))
             ->label(__('resources/bankProfile/strings.table.bank'))
             ->sortable()
             ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('bank', fn ($q) => $q->searchByName($search)))
@@ -93,6 +94,7 @@ trait Table
     public static function showCompany(): TextColumn
     {
         return TextColumn::make('company.name')
+            ->placeholder(__('resources/general/strings.empty.not_assigned'))
             ->label(__('resources/bankProfile/strings.table.company'))
             ->sortable()
             ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('company', fn ($q) => $q->searchByName($search)))
@@ -122,6 +124,7 @@ trait Table
     public static function showCommitmentPaymentDate(): TextColumn
     {
         return TextColumn::make('commitment_payment_date')
+            ->placeholder(__('resources/general/strings.empty_value'))
             ->label(__('resources/bankProfile/strings.table.commitment_payment_date'))
             ->adaptiveDate()
             ->sortable()
@@ -134,6 +137,7 @@ trait Table
     public static function showPaymentDueDate(): TextColumn
     {
         return TextColumn::make('payment_due_date')
+            ->placeholder(__('resources/general/strings.empty.not_scheduled'))
             ->label(__('resources/bankProfile/strings.table.payment_due_date'))
             ->adaptiveDate()
             ->sortable()
@@ -173,6 +177,7 @@ trait Table
     public static function showRequestedAmount(): TextColumn
     {
         return TextColumn::make('requested_amount')
+            ->placeholder(__('resources/general/strings.empty.not_entered'))
             ->label(__('resources/bankProfile/strings.table.requested_amount'))
             ->formatStateUsing(fn ($state) => delimiter($state))
             ->sortable()
@@ -182,6 +187,7 @@ trait Table
     public static function showRequestedCurrency(): TextColumn
     {
         return TextColumn::make('requestedCurrency.name')
+            ->placeholder(__('resources/general/strings.empty.not_assigned'))
             ->label(__('resources/bankProfile/strings.table.requested_currency'))
             ->sortable()
             ->searchable()
@@ -192,6 +198,7 @@ trait Table
     public static function showRegisteredOrder(): TextColumn
     {
         return TextColumn::make('registeredOrder.ro_number')
+            ->placeholder(__('resources/general/strings.empty.not_linked'))
             ->label(__('resources/bankProfile/strings.table.registered_order'))
             ->searchable(
                 query: fn (Builder $query, string $search) => $query->whereHas(
@@ -223,6 +230,7 @@ trait Table
     public static function showTargetable(): TextColumn
     {
         return TextColumn::make('targetable.name')
+            ->placeholder(__('resources/general/strings.empty.no_target'))
             ->label(__('resources/bankProfile/strings.table.targetable'))
             ->sortable(query: static::sortByTargetableName())
             ->searchable(true, fn ($query, string $search) => $query->SearchTargetable($search), false)

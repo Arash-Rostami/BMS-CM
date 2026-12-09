@@ -21,7 +21,7 @@ trait Infolist
             ->schema([
                 TextEntry::make('path')
                     ->hiddenLabel()
-                    ->formatStateUsing(fn (string $state): string => basename($state))
+                    ->formatStateUsing(fn (?string $state): string => basename((string) $state))
                     ->tooltip(fn ($record) => $record->name ?? '')
                     ->icon('heroicon-m-paper-clip')
                     ->color('primary')
@@ -78,9 +78,9 @@ trait Infolist
     {
         return TextEntry::make('priority')
             ->label(__('resources/correspondence/strings.form.priority'))
-            ->formatStateUsing(fn (string $state): string => Priority::tryFrom($state)?->getLabel() ?? $state)
+            ->formatStateUsing(fn (?string $state): string => Priority::tryFrom((string) $state)?->getLabel() ?? (string) $state)
             ->badge()
-            ->color(fn (string $state): string => Priority::tryFrom($state)?->getColor() ?? 'gray')
+            ->color(fn (?string $state): string => Priority::tryFrom((string) $state)?->getColor() ?? 'gray')
             ->icon('heroicon-m-flag')
             ->placeholder('-');
     }
@@ -139,9 +139,9 @@ trait Infolist
     {
         return TextEntry::make('type')
             ->label(__('resources/correspondence/strings.form.type'))
-            ->formatStateUsing(fn (string $state): string => Type::tryFrom($state)?->getLabel() ?? $state)
+            ->formatStateUsing(fn (?string $state): string => Type::tryFrom((string) $state)?->getLabel() ?? (string) $state)
             ->badge()
-            ->color(fn (string $state): string => Type::tryFrom($state)?->getColor() ?? 'gray')
+            ->color(fn (?string $state): string => Type::tryFrom((string) $state)?->getColor() ?? 'gray')
             ->icon('heroicon-m-tag')
             ->placeholder('-');
     }

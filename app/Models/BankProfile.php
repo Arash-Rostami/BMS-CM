@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Traits\BankProfile\HasComputedAttributes;
 use App\Models\Traits\BankProfile\HasSearchableRelations;
 use App\Models\Traits\BankProfile\Relationships as ExclusiveRelationships;
+use App\Models\Traits\General\GroupsItems;
 use App\Models\Traits\General\HasCustomAttributes;
 use App\Models\Traits\General\HasProductCategoryFormatting;
 use App\Models\Traits\General\HasReliableCodeGeneration;
@@ -16,10 +17,12 @@ use App\Models\Traits\General\UserStamps;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 
 class BankProfile extends Model
 {
     use ExclusiveRelationships,
+        GroupsItems,
         HasComputedAttributes,
         HasCustomAttributes,
         HasFactory,
@@ -107,4 +110,29 @@ class BankProfile extends Model
         'conversion_rate' => 'decimal:5',
         'documents_amount' => 'decimal:5',
     ];
+
+    public const TARGET_LINE_PATHS = [
+        Product::class => 'product_id',
+        Category::class => 'product.category_id',
+    ];
+
+    public function summaryItems(): Collection
+    {
+        $this->loadMissing('registeredOrder.items.product');
+        $items = $this->registeredOrder?->items ?? collect();
+        $path = self::TARGET_LINE_PATHS[$this->targetable_type] ?? null;
+
+        if (! $path) {
+            return $items;
+        }
+
+        return $this->targetable_id
+            ? $items->filter(fn ($line): bool => (int) data_get($line, $path) === (int) $this->targetable_id)->values()
+            : collect();
+    }
+
+    protected function itemLineAmount($line): float
+    {
+        return $this->sourceLineAmount($line);
+    }
 }

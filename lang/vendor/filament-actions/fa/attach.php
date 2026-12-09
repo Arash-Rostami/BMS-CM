@@ -4,11 +4,11 @@ return [
 
     'single' => [
 
-        'label' => 'افزودن',
+        'label' => 'مرتبط کردن رکورد',
 
         'modal' => [
 
-            'heading' => 'افزودن :label',
+            'heading' => 'مرتبط کردن :label',
 
             'fields' => [
 
@@ -21,11 +21,11 @@ return [
             'actions' => [
 
                 'attach' => [
-                    'label' => 'افزودن',
+                    'label' => 'مرتبط کردن رکورد',
                 ],
 
                 'attach_another' => [
-                    'label' => 'افزودن و افزودن یکی دیگر',
+                    'label' => 'مرتبط کردن و انتخاب رکورد دیگر',
                 ],
 
             ],
@@ -35,7 +35,7 @@ return [
         'notifications' => [
 
             'attached' => [
-                'title' => 'افزوده شد',
+                'title' => 'رکورد مرتبط شد',
             ],
 
         ],

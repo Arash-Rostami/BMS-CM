@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'tab_label' => 'Guide de Référence : Enregistrement de Commande',
-    'scope_label' => 'Étape d\'enregistrement de commande et d\'allocation de devises',
+    'tab_label' => 'Guide de référence : Commande enregistrée',
+    'scope_label' => 'Enregistrement de commande dans le NTSW et allocation de devises',
     'covers' => ['registeredOrder', 'bankProfile'],
 
     'tips' => [

@@ -137,7 +137,7 @@ trait Table
             ->label(__('resources/user/strings.table.position'))
             ->icon(fn (string $state): string => (PositionStatus::tryFrom($state))?->getIcon() ?? 'heroicon-o-briefcase')
             ->color(fn (string $state): string => (PositionStatus::tryFrom($state))?->getColor() ?? 'secondary')
-            ->formatStateUsing(fn (string $state): string => (PositionStatus::tryFrom($state))?->getLabel() ?? $state)
+            ->formatStateUsing(fn (?string $state): string => (PositionStatus::tryFrom((string) $state))?->getLabel() ?? (string) $state)
             ->toggleable(isToggledHiddenByDefault: true)
             ->searchable();
     }
@@ -147,7 +147,7 @@ trait Table
         return TextColumn::make('roles.name')
             ->label(__('resources/user/strings.table.role'))
             ->badge()
-            ->formatStateUsing(fn (string $state): string => UserRole::tryFrom($state)?->getLabel() ?? $state)
+            ->formatStateUsing(fn (?string $state): string => UserRole::tryFrom((string) $state)?->getLabel() ?? (string) $state)
             ->color(fn (string $state): string => UserRole::tryFrom($state)?->getColor() ?? 'gray')
             ->searchable();
     }
@@ -168,7 +168,7 @@ trait Table
         return TextColumn::make('status')
             ->label(__('resources/user/strings.table.status'))
             ->icon(fn (string $state): string => (UserStatus::tryFrom($state))?->getIcon() ?? 'heroicon-o-question-mark-circle')
-            ->formatStateUsing(fn (string $state): string => (UserStatus::tryFrom($state))?->getLabel() ?? $state)
+            ->formatStateUsing(fn (?string $state): string => (UserStatus::tryFrom((string) $state))?->getLabel() ?? (string) $state)
             ->color(fn (string $state): string => (UserStatus::tryFrom($state))?->getColor() ?? 'secondary')
             ->searchable();
     }

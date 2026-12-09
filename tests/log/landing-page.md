@@ -14,5 +14,5 @@
 
 # Landing page & workspace — QA notes
 
-1. No module of its own — covered by WorkspaceTest, FeaturesTest, WorkspaceSearchServiceTest, SearchServiceTest, TopbarTest, ConfigTest, plus the JS suite in resources/js (workspace/theme components).
+1. No module of its own — covered by WorkspaceTest, FeaturesTest, WorkspaceSearchServiceTest, SearchSubsystemTest (tests/Feature/Services/Search/SearchSubsystemTest.php), TopbarTest, ConfigTest, plus the JS suite in resources/js (workspace/theme components).
 2. Browser checks still owed by the user: permission-shaped module tiles (check with a low- and a high-privilege account), status chips on pinned tiles and Search results, localized urgency, the boxed "Recent" section, tile outline/shadow look, the mobile gear button + dock, and the palette carrying over from dashboard to landing without a refresh, and the Features tab's card heights / 2-rows-of-4 layout.

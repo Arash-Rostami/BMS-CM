@@ -97,6 +97,21 @@ trait Filters
         );
     }
 
+    public static function getItemProductFilter(): SelectFilter
+    {
+        return FilterComponents::itemProductFilter('shipment.items');
+    }
+
+    public static function getRoContractFilter(): SelectFilter
+    {
+        return FilterComponents::roContractFilter('registeredOrder');
+    }
+
+    public static function getWithoutRegisteredOrderFilter(): Filter
+    {
+        return FilterComponents::withoutRegisteredOrderFilter('registeredOrder');
+    }
+
     public static function getTrashedFilter(): TrashedFilter
     {
         return TrashedFilter::make();

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Master\ProductResource\Pages;
 use App\Filament\Pages\ManageRecords;
 use App\Filament\Resources\ProductResource;
 use Filament\Actions\CreateAction;
+use Filament\Notifications\Notification;
 
 class ManageProducts extends ManageRecords
 {
@@ -16,7 +17,14 @@ class ManageProducts extends ManageRecords
             ProductResource::getImportAction(),
             CreateAction::make()
                 ->icon('heroicon-o-sparkles')
-                ->mutateDataUsing(fn (array $data) => self::setSlugAndCategory($data)),
+                ->mutateDataUsing(function (array $data, CreateAction $action): array {
+                    if (blank($data['code'] ?? null)) {
+                        Notification::make()->warning()->title(__('resources/product/strings.form.validation_code_required'))->send();
+                        $action->halt();
+                    }
+
+                    return self::setSlugAndCategory($data);
+                }),
         ];
 
     }

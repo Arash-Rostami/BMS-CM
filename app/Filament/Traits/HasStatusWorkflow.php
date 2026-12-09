@@ -2,6 +2,7 @@
 
 namespace App\Filament\Traits;
 
+use App\Filament\Resources\PurchaseRequestResource;
 use App\Models\Permission;
 use App\Models\Status;
 use App\Services\StatusWorkflow;
@@ -68,7 +69,9 @@ trait HasStatusWorkflow
     {
         $relation = static::statusWorkflowRelation($column);
         $type ??= static::statusWorkflowType();
-        $toggledHiddenByDefault = $toggledHiddenByDefault || ! StatusWorkflow::initialFor($type);
+        $toggledHiddenByDefault = $toggledHiddenByDefault
+            || static::class === PurchaseRequestResource::class
+            || ! StatusWorkflow::initialFor($type);
         $label = $qualifierLabel
             ? __('resources/general/strings.status_workflow.progress_label_for', ['label' => $qualifierLabel])
             : __('resources/general/strings.status_workflow.progress_label');

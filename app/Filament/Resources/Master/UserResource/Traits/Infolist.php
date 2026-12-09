@@ -107,7 +107,7 @@ trait Infolist
     {
         return TextEntry::make('position')
             ->label(__('resources/user/strings.form.position'))
-            ->color(fn (string $state): string => PositionStatus::tryFrom($state)?->getColor() ?? 'gray')
+            ->color(fn (PositionStatus|string|null $state): string => ($state instanceof PositionStatus ? $state : PositionStatus::tryFrom((string) $state))?->getColor() ?? 'gray')
             ->badge()
             ->icon('heroicon-m-briefcase')
             ->placeholder('-');
@@ -118,8 +118,8 @@ trait Infolist
         return TextEntry::make('roles.name')
             ->label(__('resources/user/strings.form.role'))
             ->badge()
-            ->formatStateUsing(fn (string $state): string => UserRole::tryFrom($state)?->getLabel() ?? $state)
-            ->color(fn (string $state): string => UserRole::tryFrom($state)?->getColor() ?? 'gray')
+            ->formatStateUsing(fn (?string $state): string => UserRole::tryFrom((string) $state)?->getLabel() ?? (string) $state)
+            ->color(fn (?string $state): string => UserRole::tryFrom((string) $state)?->getColor() ?? 'gray')
             ->icon('heroicon-m-shield-check')
             ->placeholder('-');
     }
@@ -128,8 +128,8 @@ trait Infolist
     {
         return TextEntry::make('status')
             ->label(__('resources/user/strings.form.status'))
-            ->formatStateUsing(fn (string $state): string => UserStatus::tryFrom($state)?->getLabel() ?? $state)
-            ->color(fn (string $state): string => UserStatus::tryFrom($state)?->getColor() ?? 'gray')
+            ->formatStateUsing(fn (?string $state): string => UserStatus::tryFrom((string) $state)?->getLabel() ?? (string) $state)
+            ->color(fn (?string $state): string => UserStatus::tryFrom((string) $state)?->getColor() ?? 'gray')
             ->badge()
             ->placeholder('-');
     }

@@ -84,6 +84,7 @@ trait Table
     public static function showClearanceDate(): TextColumn
     {
         return TextColumn::make('clearance_date')
+            ->placeholder(__('resources/general/strings.empty_value'))
             ->label(__('resources/custom/strings.form.clearance_date'))
             ->adaptiveDate()
             ->sortable()
@@ -135,6 +136,7 @@ trait Table
     public static function showContractNo(): TextColumn
     {
         return TextColumn::make('contract_no')
+            ->placeholder(__('resources/general/strings.empty_value'))
             ->label(__('resources/custom/strings.form.contract_no'))
             ->searchable()
             ->copyable()
@@ -176,6 +178,7 @@ trait Table
     public static function showDeclarationNo(): TextColumn
     {
         return TextColumn::make('declaration_no')
+            ->placeholder(__('resources/general/strings.empty.not_issued'))
             ->label(__('resources/custom/strings.form.declaration_no'))
             ->searchable()
             ->copyable()
@@ -206,6 +209,7 @@ trait Table
     public static function showShipment(): TextColumn
     {
         return TextColumn::make('shipment.shipment_no')
+            ->placeholder(__('resources/general/strings.empty.not_linked'))
             ->label(__('resources/custom/strings.table.shipment'))
             ->searchable(
                 query: fn (Builder $query, string $search) => $query->whereHas('shipment', fn ($q) => $q->searchAll($search)),

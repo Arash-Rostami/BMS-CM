@@ -73,4 +73,5 @@ return [
         'generic_title' => 'Something went wrong',
         'generic_body' => 'An unexpected error occurred while processing your request. Please try again, and contact support if it continues.',
     ],
+    'sso_denied' => 'You do not have an account in this system. To request access, ask your administrator to register your email address.',
 ];

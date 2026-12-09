@@ -1509,7 +1509,7 @@ class ShipmentResourceTest extends TestCase
         // Pinned counts — a silent column drop during a future refactor must fail this test, not slip through unnoticed.
         $this->assertCount(22, ShipmentImporter::getColumns());
         $this->assertCount(22, ShipmentImporter::columnLabels());
-        $this->assertCount(34, ShipmentExporter::columnLabels());
+        $this->assertCount(35, ShipmentExporter::columnLabels());
     }
 
     public function test_filled_example_file_imports_cleanly_end_to_end(): void

@@ -3,11 +3,14 @@
 namespace App\Filament\Resources\Operational\PaymentResource\Traits;
 
 use App\Filament\Resources\General\FilterComponents;
+use App\Filament\Resources\General\TableComponents;
+use App\Models\BankProfile;
 use App\Models\PurchaseOrder;
 use App\Models\RegisteredOrder;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
+use Illuminate\Database\Eloquent\Builder;
 
 trait Filters
 {
@@ -76,6 +79,50 @@ trait Filters
                 PurchaseOrder::class => __('resources/payment/strings.form.targetable_purchase_order'),
                 RegisteredOrder::class => __('resources/payment/strings.form.targetable_registered_order'),
             ]);
+    }
+
+    public static function getItemProductFilter(): SelectFilter
+    {
+        return FilterComponents::itemProductFilter(apply: fn (Builder $query, array $ids): Builder => $query->whereHasMorph(
+            'targetable',
+            [RegisteredOrder::class, PurchaseOrder::class, BankProfile::class],
+            fn (Builder $target, string $type): Builder => $type === BankProfile::class
+                ? TableComponents::targetedBankProfileLines($target, FilterComponents::productLines($ids))
+                : $target->whereHas('items', FilterComponents::productLines($ids))
+        ));
+    }
+
+    public static function getRoContractFilter(): SelectFilter
+    {
+        return FilterComponents::roContractFilter(apply: fn (Builder $query, array $contracts): Builder => $query->whereHasMorph(
+            'targetable',
+            [RegisteredOrder::class, PurchaseOrder::class, BankProfile::class],
+            fn (Builder $target, string $type): Builder => match ($type) {
+                RegisteredOrder::class => $target->whereIn('registered_orders.contract_no', $contracts),
+                PurchaseOrder::class => $target->whereHas('registeredOrders', fn (Builder $ro): Builder => $ro->whereIn('contract_no', $contracts)),
+                default => $target->whereHas('registeredOrder', fn (Builder $ro): Builder => $ro->whereIn('contract_no', $contracts)),
+            }
+        ));
+    }
+
+    public static function getWithoutRegisteredOrderFilter(): Filter
+    {
+        $types = [RegisteredOrder::class, PurchaseOrder::class, BankProfile::class];
+
+        return FilterComponents::withoutRegisteredOrderFilter(apply: fn (Builder $query): Builder => $query->where(
+            fn (Builder $none): Builder => $none
+                ->whereNot(fn (Builder $has): Builder => $has->whereHasMorph(
+                    'targetable',
+                    $types,
+                    fn (Builder $target, string $type): Builder => match ($type) {
+                        RegisteredOrder::class => $target,
+                        PurchaseOrder::class => $target->has('registeredOrders'),
+                        default => $target->has('registeredOrder'),
+                    }
+                ))
+                ->orWhereNull('payments.targetable_type')
+                ->orWhereNotIn('payments.targetable_type', $types)
+        ));
     }
 
     public static function getTrashedFilter(): TrashedFilter

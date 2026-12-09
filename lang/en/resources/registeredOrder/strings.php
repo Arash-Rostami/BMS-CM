@@ -53,7 +53,7 @@ return [
         'purchase_orders_related' => 'Purchase Orders',
         'proforma_invoices_related' => 'Proforma Invoices',
         'ro_number' => 'Registered Order Number',
-        'contract_number' => 'Contract Number',
+        'contract_number' => 'Contract no.',
         'status' => 'Status',
         'seller' => 'Seller (Supplier)',
         'buyer' => 'Buyer',
@@ -114,7 +114,7 @@ return [
     ],
     'table' => [
         'official_registration_no' => 'Official Registration No',
-        'contract_number' => 'Contract Number',
+        'contract_number' => 'Contract no.',
         'id' => 'ID',
         'ro_number' => 'Registered Order Number',
         'buyer' => 'Buyer',

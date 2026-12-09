@@ -9,18 +9,46 @@ use App\Models\Status;
 use App\Services\CodeGenerator;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Database\Eloquent\Model;
 
 trait Form
 {
+    public static function getItemsSection(): Section
+    {
+        return Section::make(__('resources/purchaseOrder/strings.form.section_items'))
+            ->heading(__('resources/purchaseOrder/strings.form.section_items'))
+            ->schema([
+                static::itemsView(Repeater::make('items')->hiddenLabel()->relationship(), [
+                    static::getItemProductIdField(),
+                    static::getItemUnitField(),
+                    static::getItemQuantityField(),
+                    static::getItemUnitPriceField(),
+                    static::getItemNetWeightField(),
+                    static::getItemGrossWeightField(),
+                    static::getItemNotesToggle(),
+                    static::getItemDescriptionField(),
+                ], 8)
+                    ->defaultItems(0)
+                    ->live(true)
+                    ->addActionLabel(__('resources/purchaseOrder/strings.form.add_item_action'))
+                    ->afterStateUpdated(fn (Get $get, Set $set) => self::updateTotal($get, $set))
+                    ->afterStateHydrated(fn (Get $get, Set $set) => static::updateTotal($get, $set))
+                    ->mutateRelationshipDataBeforeFillUsing(fn (array $data): array => $data)
+                    ->addAction(fn ($action) => $action->after(fn (Get $get, Set $set) => static::updateTotal($get, $set)))
+                    ->deleteAction(fn ($action) => $action->after(fn (Get $get, Set $set) => self::updateTotal($get, $set))),
+            ]);
+    }
+
     use TotalCalculation, UpdatesFromProformaInvoice, UpdatesFromPurchaseRequests, UpdatesFromRegisteredOrders;
 
     public static function getBuyerField(): Select
@@ -90,6 +118,7 @@ trait Form
     public static function getItemDescriptionField(): Textarea
     {
         return Textarea::make('description')
+            ->label(__('resources/purchaseOrder/strings.form.item_description'))
             ->hiddenLabel()
             ->maxLength(65535)
             ->live()

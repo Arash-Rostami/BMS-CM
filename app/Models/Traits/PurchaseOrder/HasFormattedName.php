@@ -19,7 +19,7 @@ trait HasFormattedName
         $fa = app()->getLocale() === 'fa';
         $s = fn ($key, $faValue, $enValue) => $fa ? $faValue : $enValue;
 
-        $name = $this->creator?->name ?? 'N/A';
+        $name = $this->creator?->name ?? __('resources/general/strings.empty_value');
         $status = match ($this->status?->english_name) {
             'Approved' => '✅ ',
             'Submitted' => '☑️ ',

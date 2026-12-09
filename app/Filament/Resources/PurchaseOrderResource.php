@@ -20,6 +20,7 @@ use App\Filament\Resources\Operational\PurchaseOrderResource\Traits\TotalCalcula
 use App\Filament\Traits\HasDeskReferenceAction;
 use App\Filament\Traits\HasExtraAttributesManagement;
 use App\Filament\Traits\HasGlobalSearchConvention;
+use App\Filament\Traits\HasItemsView;
 use App\Filament\Traits\HasResourcePermissions;
 use App\Filament\Traits\HasStatusWorkflow;
 use App\Models\PurchaseOrder;
@@ -32,14 +33,11 @@ use Filament\Actions\EditAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
-use Filament\Forms\Components\Repeater;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
@@ -50,7 +48,7 @@ use UnitEnum;
 
 class PurchaseOrderResource extends Resource
 {
-    use HasDeskReferenceAction, HasExtraAttributesManagement, HasGlobalSearchConvention, HasResourcePermissions, HasStatusWorkflow, PurchaseOrderFilters, PurchaseOrderForm, PurchaseOrderInfolist, PurchaseOrderTable, TotalCalculation;
+    use HasDeskReferenceAction, HasExtraAttributesManagement, HasGlobalSearchConvention, HasItemsView, HasResourcePermissions, HasStatusWorkflow, PurchaseOrderFilters, PurchaseOrderForm, PurchaseOrderInfolist, PurchaseOrderTable, TotalCalculation;
 
     protected static ?string $model = PurchaseOrder::class;
 
@@ -93,32 +91,7 @@ class PurchaseOrderResource extends Resource
                                                 static::getExpectedDeliveryDateField(),
                                             ])->columns(3),
 
-                                        Section::make(__('resources/purchaseOrder/strings.form.section_items'))
-                                            ->heading(__('resources/purchaseOrder/strings.form.section_items'))
-                                            ->schema([
-                                                Repeater::make('items')
-                                                    ->hiddenLabel()
-                                                    ->relationship()
-                                                    ->schema([
-                                                        static::getItemProductIdField(),
-                                                        static::getItemUnitField(),
-                                                        static::getItemQuantityField(),
-                                                        static::getItemUnitPriceField(),
-                                                        static::getItemNetWeightField(),
-                                                        static::getItemGrossWeightField(),
-                                                        static::getItemNotesToggle(),
-                                                        static::getItemDescriptionField(),
-                                                    ])
-                                                    ->columns(8)
-                                                    ->defaultItems(0)
-                                                    ->live(true)
-                                                    ->addActionLabel(__('resources/purchaseOrder/strings.form.add_item_action'))
-                                                    ->afterStateUpdated(fn (Get $get, Set $set) => self::updateTotal($get, $set))
-                                                    ->afterStateHydrated(fn (Get $get, Set $set) => static::updateTotal($get, $set))
-//                                                  ->afterStateHydrated(fn($component, $state, $get) => ($items = $get('items')) ? $component->state($items) : null)
-                                                    ->mutateRelationshipDataBeforeFillUsing(fn (array $data): array => $data)
-                                                    ->addAction(fn ($action) => $action->after(fn (Get $get, Set $set) => static::updateTotal($get, $set)))
-                                                    ->deleteAction(fn ($action) => $action->after(fn (Get $get, Set $set) => self::updateTotal($get, $set)))]),
+                                        ...static::itemsInline(),
                                     ])
                                     ->columnSpan(['lg' => 2]),
 
@@ -136,6 +109,8 @@ class PurchaseOrderResource extends Resource
                                             ])->columns(4),
                                     ])
                                     ->columnSpan(['lg' => 1]),
+
+                                ...static::itemsFullWidth(),
                             ])
                             ->columns(3),
                         static::getExtraAttributesFormTab(),
@@ -306,10 +281,12 @@ class PurchaseOrderResource extends Resource
         return TableComponents::emptyState($table
             ->columns([
                 static::showSource(),
+                TableComponents::showItemSummary(),
                 static::showID(),
                 TableComponents::showPurchaseRequests(),
                 TableComponents::showProformaInvoices(),
                 TableComponents::showRegisteredOrders(),
+                TableComponents::showRoContract('registeredOrders'),
                 static::showPoNumber(),
                 static::showSeller(),
                 static::showBuyer(),
@@ -332,6 +309,9 @@ class PurchaseOrderResource extends Resource
                 static::getCreatorFilter(),
                 static::getNeedsPaymentFilter(),
                 static::getTrashedFilter(),
+                static::getItemProductFilter(),
+                static::getRoContractFilter(),
+                static::getWithoutRegisteredOrderFilter(),
                 static::getCreationDateFilter(),
             ])
             ->filtersFormColumns(3)

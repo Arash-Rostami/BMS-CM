@@ -34,7 +34,7 @@ trait Infolist
             ->schema([
                 TextEntry::make('path')
                     ->hiddenLabel()
-                    ->formatStateUsing(fn (string $state): string => basename($state))
+                    ->formatStateUsing(fn (?string $state): string => basename((string) $state))
                     ->tooltip(fn ($record) => $record->name ?? '')
                     ->icon('heroicon-m-paper-clip')
                     ->color('primary')
@@ -199,8 +199,8 @@ trait Infolist
             ->label(__('resources/purchaseRequest/strings.form.urgency_level'))
             ->badge()
             ->icon('heroicon-m-exclamation-triangle')
-            ->formatStateUsing(fn (string $state): string => __('resources/purchaseRequest/strings.general.urgency.'.strtolower($state)) ?? $state)
-            ->color(fn (string $state): string => match (strtolower($state)) {
+            ->formatStateUsing(fn (?string $state): string => __('resources/purchaseRequest/strings.general.urgency.'.strtolower((string) $state)) ?? (string) $state)
+            ->color(fn (?string $state): string => match (strtolower((string) $state)) {
                 'critical', 'high' => 'danger',
                 'medium' => 'warning',
                 default => 'success',

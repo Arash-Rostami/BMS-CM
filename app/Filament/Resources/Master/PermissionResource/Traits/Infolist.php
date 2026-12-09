@@ -12,7 +12,7 @@ trait Infolist
     {
         return TextEntry::make('name')
             ->label(__('resources/permission/strings.infolist.name'))
-            ->formatStateUsing(fn (string $state): string => PermissionLabeler::getLabel($state));
+            ->formatStateUsing(fn (?string $state): string => PermissionLabeler::getLabel((string) $state));
     }
 
     public static function viewRoles(): TextEntry
@@ -20,8 +20,8 @@ trait Infolist
         return TextEntry::make('roles.name')
             ->label(__('resources/permission/strings.infolist.roles'))
             ->badge()
-            ->formatStateUsing(fn (string $state): string => UserRole::tryFrom($state)?->getLabel() ?? $state)
-            ->color(fn (string $state): string => UserRole::tryFrom($state)?->getColor() ?? 'gray');
+            ->formatStateUsing(fn (?string $state): string => UserRole::tryFrom((string) $state)?->getLabel() ?? (string) $state)
+            ->color(fn (?string $state): string => UserRole::tryFrom((string) $state)?->getColor() ?? 'gray');
     }
 
     public static function viewUsers(): TextEntry

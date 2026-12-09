@@ -32,7 +32,7 @@ trait Table
     {
         return TextColumn::make('name')
             ->label(__('resources/role/strings.table.name'))
-            ->formatStateUsing(fn (string $state): string => UserRole::tryFrom($state)?->getLabel() ?? $state)
+            ->formatStateUsing(fn (?string $state): string => UserRole::tryFrom((string) $state)?->getLabel() ?? (string) $state)
             ->color(fn (string $state): string => UserRole::tryFrom($state)?->getColor() ?? 'gray')
             ->badge()
             ->sortable();

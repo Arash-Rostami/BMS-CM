@@ -18,7 +18,7 @@ class PurchaseOrderExporter
         $labels = static::columnLabels();
 
         $records = $query
-            ->with(['sellerCompany', 'buyerCompany', 'status', 'currency', 'items.product', 'creator', 'updater'])
+            ->with(['sellerCompany', 'buyerCompany', 'status', 'currency', 'registeredOrders', 'items.product', 'creator', 'updater'])
             ->orderBy('id')
             ->lazy();
 
@@ -54,6 +54,7 @@ class PurchaseOrderExporter
         return [
             'id' => __('resources/purchaseOrder/strings.export.id'),
             'po_number' => __('resources/purchaseOrder/strings.export.po_number'),
+            'ro_contract' => __('resources/general/strings.relevant_module.table.ro_contract'),
             'seller' => __('resources/purchaseOrder/strings.export.seller'),
             'seller_english' => __('resources/purchaseOrder/strings.export.seller_english'),
             'buyer' => __('resources/purchaseOrder/strings.export.buyer'),
@@ -95,6 +96,7 @@ class PurchaseOrderExporter
 
         $values['id'] = (string) $record->id;
         $values['po_number'] = (string) $record->po_number;
+        $values['ro_contract'] = $record->registeredOrders->pluck('contract_no')->filter()->unique()->implode(' | ');
         $values['seller'] = $record->sellerCompany?->getLocalizedNameAttribute() ?? '';
         $values['seller_english'] = (string) ($record->sellerCompany?->english_name ?? '');
         $values['buyer'] = $record->buyerCompany?->getLocalizedNameAttribute() ?? '';

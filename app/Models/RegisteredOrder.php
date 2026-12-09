@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\General\GroupsItems;
 use App\Models\Traits\General\HasCustomAttributes;
 use App\Models\Traits\General\HasReliableCodeGeneration;
 use App\Models\Traits\General\LogsAudit;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class RegisteredOrder extends Model
 {
     use ExclusiveRelationships,
+        GroupsItems,
         HasComputedAttributes,
         HasCustomAttributes,
         HasFactory,
@@ -36,6 +38,11 @@ class RegisteredOrder extends Model
     public const SCANNABLE_IDENTIFIER = 'ro_number';
 
     public const TYPE_REGISTERED_ORDER = 'Registered Order Status';
+
+    public const LINKABLE_STATUSES = [
+        'purchaseRequests' => ['Authorized', 'Conditional'],
+        'purchaseOrders' => ['Approved'],
+    ];
 
     protected $appends = ['total_amount', 'total_quantity'];
 
@@ -71,4 +78,9 @@ class RegisteredOrder extends Model
         'expected_delivery_date' => 'date',
         'insurance_date' => 'date',
     ];
+
+    protected function itemLineAmount($line): float
+    {
+        return (float) $line->line_total;
+    }
 }

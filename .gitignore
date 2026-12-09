@@ -54,3 +54,10 @@ resources/audio/music/
 
 .claude/hooks/.state/
 .claude/settings.local.json
+
+/_ide_helper.php
+/_ide_helper_models.php
+/.phpstorm.meta.php
+/claude-agent.ps1
+/claude-launcher.bat
+/omni-launcher.bat

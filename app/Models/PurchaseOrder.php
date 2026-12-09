@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\General\GroupsItems;
 use App\Models\Traits\General\HasCustomAttributes;
 use App\Models\Traits\General\HasReliableCodeGeneration;
 use App\Models\Traits\General\LogsAudit;
@@ -20,6 +21,7 @@ class PurchaseOrder extends Model
 {
     use Accessors,
         ExclusiveRelationships,
+        GroupsItems,
         HasCustomAttributes,
         HasFactory,
         HasFormattedName,
@@ -66,4 +68,9 @@ class PurchaseOrder extends Model
         'validity_date' => 'date',
         'expected_delivery_date' => 'date',
     ];
+
+    protected function itemLineAmount($line): float
+    {
+        return (float) $line->quantity * (float) $line->unit_price;
+    }
 }

@@ -35,7 +35,7 @@ return [
         'id' => 'ID',
         'custom_no' => 'N° de Douane',
         'declaration_no' => 'N° de Déclaration',
-        'contract_no' => 'N° de Contrat',
+        'contract_no' => 'N° de contrat',
         'shipment_no' => 'N° d\'Expédition',
         'registered_order' => 'Commande Enregistrée',
         'clearance_type' => 'Type de Dédouanement',
@@ -68,7 +68,7 @@ return [
         'custom_no' => 'N° de Douane',
         'registered_order' => 'Commande Enregistrée',
         'shipment' => 'Expédition',
-        'contract_no' => 'N° de Contrat',
+        'contract_no' => 'N° de contrat',
         'declaration_no' => 'N° de Déclaration',
         'clearance_type' => 'Type de Dédouanement',
 
@@ -112,7 +112,7 @@ return [
         'days' => 'jours',
     ],
     'filters' => [
-        'contract_no' => 'N° de Contrat',
+        'contract_no' => 'N° de contrat',
         'registered_order' => 'Commande Enregistrée',
         'clearance_status' => 'Statut de Dédouanement',
         'bank_guarantee_status' => 'Statut Garantie Bancaire',

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Filament\Resources\PurchaseRequestResource;
 use App\Filament\Traits\HasStatusWorkflow;
 use App\Models\Department;
 use App\Models\PurchaseRequest;
@@ -351,5 +352,32 @@ class HasStatusWorkflowTraitTest extends TestCase
         $this->assertSame('Kickoff', $data['ordered'][0]['name']);
         $this->assertSame(__('resources/general/strings.status_workflow.pipeline_automatic'), $data['ordered'][0]['responsible']);
         $this->assertSame('Review', $data['ordered'][1]['name']);
+    }
+
+    public function test_purchase_request_progress_column_starts_hidden_even_when_its_pipeline_is_configured(): void
+    {
+        $this->assertTrue(PurchaseRequestResource::getStatusWorkflowProgressColumn()->isToggledHiddenByDefault());
+    }
+
+    public function test_a_gated_progress_column_stays_visible_unless_the_caller_asks_to_hide_it(): void
+    {
+        $type = 'Trait Test Type '.uniqid();
+        $this->makeStatus($type, 'Stage 1', 1);
+        SmartCacheManager::invalidate('Status');
+
+        $resource = new class
+        {
+            use HasStatusWorkflow;
+
+            public static string $type = '';
+
+            public static function statusWorkflowType(): string
+            {
+                return self::$type;
+            }
+        };
+        $resource::$type = $type;
+
+        $this->assertFalse($resource::getStatusWorkflowProgressColumn()->isToggledHiddenByDefault());
     }
 }

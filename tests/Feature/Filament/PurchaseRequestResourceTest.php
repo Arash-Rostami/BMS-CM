@@ -195,6 +195,14 @@ class PurchaseRequestResourceTest extends TestCase
 
     // List — search, filters
 
+    public function test_pr_number_column_exists_but_is_hidden_by_default(): void
+    {
+        $column = PurchaseRequestResource::showPrNumber();
+
+        $this->assertTrue($column->isToggleable());
+        $this->assertTrue($column->isToggledHiddenByDefault());
+    }
+
     public function test_list_page_renders_and_search_finds_by_pr_number(): void
     {
         $this->actingAsUserWithPermissions(['purchase_request.view']);
@@ -2268,6 +2276,7 @@ class PurchaseRequestResourceTest extends TestCase
         $this->assertCount(25, PurchaseRequestImporter::getColumns());
         $this->assertCount(6, PurchaseRequestItemImporter::getColumns());
         $this->assertCount(15, PurchaseRequestImporter::columnLabels());
+        $this->assertCount(16, PurchaseRequestExporter::columnLabels());
     }
 
     // Infolist — compact items row (product/quantity/unit/estimated_cost/status, no notes)

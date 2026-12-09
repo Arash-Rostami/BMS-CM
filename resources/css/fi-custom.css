@@ -1044,6 +1044,23 @@ html.table-stacking-classic .fi-ta-table-stacked-on-mobile > tfoot > tr {
     display: table-row !important;
 }
 
+/* ----- Items repeater in table mode: same horizontal scroll as the classic list table ----- */
+.fi-fo-table-repeater {
+    position: relative;
+    overflow-x: auto;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.fi-fo-table-repeater > table {
+    width: max-content;
+    min-width: 100%;
+}
+
+.fi-fo-table-repeater td:not(:has(> .fi-fo-table-repeater-actions)) {
+    min-width: 9rem;
+}
+
 /* ----- Infolist Repeatable Item Spacing ----- */
 .fi-in-repeatable-spaced .fi-in-repeatable-item {
     padding-block: 0.625rem;
@@ -2669,3 +2686,36 @@ html:hover {
     border: 1px dashed var(--primary-600);
     color: var(--primary-600);
 }
+
+.fi-ta-text.pr-items ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: start;
+}
+
+.fi-ta-text.pr-items .fi-ta-text-item,
+.fi-ta-text.pr-items .fi-ta-text-list-limited-message {
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+    font-weight: 400;
+}
+
+.fi-ta-text.pr-items .fi-ta-text-list-limited-message .fi-link {
+    font-size: 0;
+}
+
+.fi-ta-text.pr-items .fi-ta-text-list-limited-message .fi-link::before {
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+.fi-ta-text.pr-items .fi-ta-text-list-limited-message .fi-link[aria-expanded="false"]::before {
+    content: "+";
+}
+
+.fi-ta-text.pr-items .fi-ta-text-list-limited-message .fi-link[aria-expanded="true"]::before {
+    content: "−";
+}
+
