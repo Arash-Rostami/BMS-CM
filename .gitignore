@@ -61,3 +61,4 @@ resources/audio/music/
 /claude-agent.ps1
 /claude-launcher.bat
 /omni-launcher.bat
+/routes/api.php
